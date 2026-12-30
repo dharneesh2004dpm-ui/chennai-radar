@@ -69,28 +69,41 @@ export function createBusMarkerElement(
   return { element, disc, pulse, arrow, badge, routeId };
 }
 
-/** Update marker freshness visuals (LIVE 100% / AGING 75% / STALE 45% dashed) and heading. */
+export interface BusMarkerVisualOptions {
+  selected: boolean;
+  shouldPulse: boolean;
+  isActiveRoute: boolean;
+  dimmed: boolean;
+}
+
+/**
+ * Update marker freshness visuals and heading cleanly with minimal clutter:
+ * - Zero pulse rings except on the single selected bus or nearest bus to the user.
+ * - Opposite-direction buses dim to opacity 0.25 when a direction filter is active.
+ */
 export function updateBusMarkerVisuals(
   handle: BusMarkerHandle,
   freshness: FreshnessStatus,
   headingDeg: number,
-  selected: boolean,
+  opts: BusMarkerVisualOptions,
 ): void {
   const style = getFreshnessStyle(freshness);
+  const { selected, shouldPulse, isActiveRoute, dimmed } = opts;
   const shell = handle.element.firstElementChild as HTMLDivElement | null;
   if (shell) {
-    shell.style.opacity = selected ? '1' : String(style.opacity);
+    shell.style.opacity = selected ? '1' : dimmed ? '0.25' : String(style.opacity);
   }
   handle.element.classList.toggle('bus-marker-selected', selected);
-  handle.disc.style.border = `2.5px ${style.borderStyle} ${style.color}`;
+  handle.element.classList.toggle('bus-marker-route-active', isActiveRoute);
+  handle.disc.style.border = `2px ${style.borderStyle} ${style.color}`;
   handle.disc.style.boxShadow = selected
-    ? `0 0 0 3px rgba(34, 211, 238, 0.55), 0 4px 14px rgba(0, 0, 0, 0.65)`
-    : `0 3px 10px rgba(0, 0, 0, 0.55)`;
-  handle.pulse.style.display = freshness === 'LIVE' ? 'block' : 'none';
+    ? '0 0 0 3px rgba(6, 182, 212, 0.5), 0 4px 14px rgba(0, 0, 0, 0.45)'
+    : '0 2px 6px rgba(0, 0, 0, 0.35)';
+  handle.pulse.style.display = shouldPulse ? 'block' : 'none';
   handle.arrow.style.transform = `rotate(${Math.round(headingDeg)}deg)`;
 
   const arrowPath = handle.arrow.firstElementChild as SVGPathElement | null;
   if (arrowPath) {
-    arrowPath.setAttribute('fill', freshness === 'STALE' ? '#cbd5e1' : style.color);
+    arrowPath.setAttribute('fill', freshness === 'STALE' ? '#94a3b8' : style.color);
   }
 }

@@ -40,7 +40,6 @@ import {
 } from './lib/geolocation';
 import type { LonLat } from './lib/geo';
 import type { GlobalSearchItemV3 } from './lib/globalSearchV3';
-import { getRouteColor } from './lib/routeColors';
 import { fetchLiveFeed, POLL_INTERVAL_MS } from './services/liveFeed';
 import {
   loadBootData,
@@ -517,10 +516,12 @@ function ChennaiRadarV3App() {
               }}
               className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-300/90 bg-white/94 px-2.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition hover:border-cyan-500 sm:gap-2 sm:px-3 dark:border-slate-700/70 dark:bg-slate-950/90 dark:text-slate-50 dark:hover:border-cyan-400/50"
             >
-              <Home className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
-              <span>{screen === 'home' ? t('appName') : t('backHome')}</span>
+              <Home className="h-4 w-4 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+              <span className={screen === 'map' && selectedRouteId ? 'hidden sm:inline' : ''}>
+                {screen === 'home' ? t('appName') : t('backHome')}
+              </span>
               <span className="hidden rounded bg-cyan-500/15 px-1 py-0.5 text-[9.5px] font-bold text-cyan-700 sm:inline dark:bg-cyan-500/20 dark:text-cyan-300">
-                V3.2
+                V3.3
               </span>
             </button>
 
@@ -528,15 +529,18 @@ function ChennaiRadarV3App() {
               <button
                 type="button"
                 onClick={handleClearRoute}
-                aria-label={`${t('clearRouteBtn')} MTC ${selectedRouteId}`}
+                aria-label={`${t('clearRouteBtn')} ${selectedRouteId}`}
                 title={t('clearRouteBtn')}
-                className="inline-flex h-11 min-w-0 items-center gap-1.5 rounded-xl border border-cyan-600/40 bg-white/95 px-2.5 text-xs font-bold text-cyan-800 shadow-lg backdrop-blur-md transition hover:border-rose-500 hover:text-rose-700 dark:border-cyan-500/45 dark:bg-slate-950/92 dark:text-cyan-200 dark:hover:border-rose-400/60 dark:hover:text-rose-200"
+                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-cyan-600/45 bg-white/95 px-2.5 text-xs font-extrabold text-cyan-800 shadow-lg backdrop-blur-md transition hover:border-rose-500 hover:text-rose-700 dark:border-cyan-400/50 dark:bg-slate-950/92 dark:text-cyan-200 dark:hover:border-rose-400/60 dark:hover:text-rose-200"
               >
                 <span
-                  className="inline-block h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: getRouteColor(selectedRouteId) }}
+                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: '#06b6d4' }}
                 />
-                <span className="truncate">MTC {selectedRouteId}</span>
+                <span>
+                  <span className="hidden sm:inline">MTC </span>
+                  {selectedRouteId}
+                </span>
                 <X className="h-3.5 w-3.5 shrink-0 opacity-75" />
               </button>
             )}
@@ -589,7 +593,7 @@ function ChennaiRadarV3App() {
                 onClick={() => setShowQaOverlay((p) => !p)}
                 aria-pressed={showQaOverlay}
                 aria-label={t('qaShapes')}
-                className={`inline-flex h-11 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium shadow-lg backdrop-blur-md ${
+                className={`hidden h-11 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium shadow-lg backdrop-blur-md sm:inline-flex ${
                   showQaOverlay
                     ? 'border-rose-500/60 bg-rose-500/15 text-rose-700 dark:border-rose-400/60 dark:bg-rose-500/20 dark:text-rose-200'
                     : 'border-slate-300/90 bg-white/94 text-slate-700 hover:text-slate-950 dark:border-slate-700/70 dark:bg-slate-950/90 dark:text-slate-300 dark:hover:text-white'
@@ -633,6 +637,7 @@ function ChennaiRadarV3App() {
             stopsLoaded={stopsLoaded}
             vehicles={vehicles}
             activeRouteChunk={activeRouteChunk}
+            directionFilterLabel={directionFilterLabel}
             selectedBusId={selectedBus?.vehicleId ?? null}
             rideBusId={rideBusId}
             showQaOverlay={showQaOverlay}
@@ -650,7 +655,11 @@ function ChennaiRadarV3App() {
           />
 
           {!isRiding && drawer === 'none' && (
-            <div className="pointer-events-none fixed inset-x-2.5 top-[68px] z-[25] flex flex-col items-center gap-3">
+            <div
+              className={`pointer-events-none fixed inset-x-2.5 z-[25] flex flex-col items-center gap-3 ${
+                activeRouteChunk ? 'top-[104px]' : 'top-[68px]'
+              }`}
+            >
               {goMinimized && (
                 <button
                   type="button"
@@ -841,6 +850,7 @@ function ChennaiRadarV3App() {
               stop={selectedStopEntry}
               routeEntry={null}
               routeChunk={null}
+              stopsLoaded={stopsLoaded}
               graphLoaded={graphLoaded}
               routesById={bootData.routesById}
               calendar={bootData.manifest.calendar}
@@ -868,6 +878,7 @@ function ChennaiRadarV3App() {
               stop={null}
               routeEntry={selectedRouteEntry}
               routeChunk={activeRouteChunk?.id === selectedRouteEntry.id ? activeRouteChunk : null}
+              stopsLoaded={stopsLoaded}
               graphLoaded={graphLoaded}
               routesById={bootData.routesById}
               calendar={bootData.manifest.calendar}

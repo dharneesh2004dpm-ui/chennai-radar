@@ -1,15 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  Bus,
-  Clock,
-  Compass,
-  Loader2,
-  MapPin,
-  Navigation,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ChevronRight, Compass, Loader2, MapPin, Sparkles, X } from 'lucide-react';
 import { useLanguage } from '../contexts/language';
 import { formatEtaLabel } from '../lib/eta';
 import {
@@ -29,7 +19,11 @@ import {
 } from '../lib/plannerV3';
 import { getRouteColor } from '../lib/routeColors';
 import { fetchLiveFeed } from '../services/liveFeed';
-import { lookupTripInChunk, type RouteGraphLoaded } from '../services/staticData';
+import {
+  lookupTripInChunk,
+  type RouteGraphLoaded,
+  type StopsIndexLoaded,
+} from '../services/staticData';
 import type {
   CalendarRule,
   FreshnessStatus,
@@ -44,6 +38,7 @@ interface StopOrRouteCardProps {
   stop: StopIndexEntry | null;
   routeEntry: RouteIndexEntry | null;
   routeChunk: RouteChunkV3 | null;
+  stopsLoaded: StopsIndexLoaded | null;
   graphLoaded: RouteGraphLoaded | null;
   routesById: Map<string, RouteIndexEntry>;
   calendar: CalendarRule[];
@@ -109,6 +104,7 @@ export function StopOrRouteCard({
   stop,
   routeEntry,
   routeChunk,
+  stopsLoaded,
   graphLoaded,
   routesById,
   calendar,
@@ -123,7 +119,6 @@ export function StopOrRouteCard({
   onSelectRoute,
   onClearRoute,
   onSelectBus,
-  onRideBus,
   onEnsureGraph,
 }: StopOrRouteCardProps) {
   const { t } = useLanguage();
@@ -158,17 +153,22 @@ export function StopOrRouteCard({
         );
         const eta =
           firstStop?.arrivalEpoch != null ? formatEtaLabel(firstStop.arrivalEpoch - nowSec) : null;
+        const nextStopId = firstStop?.stopId ?? v.stopId;
+        const nextStopName = nextStopId
+          ? (stopsLoaded?.byId.get(nextStopId)?.name ?? nextStopId)
+          : null;
         return {
           vehicle: v,
           freshness,
           eta,
           etaSource: firstStop?.arrivalEpoch != null ? ('LIVE_TU' as const) : ('NONE' as const),
           destination: tripMeta?.destination ?? null,
+          nextStopName,
           ageSec: getFreshnessAgeSeconds(v.timestamp, nowSec),
         };
       })
       .sort((a, b) => (a.eta?.etaMin ?? 999) - (b.eta?.etaMin ?? 999));
-  }, [mode, routeEntry, routeChunk, vehicles, nowSec]);
+  }, [mode, routeEntry, routeChunk, stopsLoaded, vehicles, nowSec]);
 
   // Single source of truth counts — never lump AGING into LIVE!
   const freshnessCounts = useMemo(
@@ -252,7 +252,7 @@ export function StopOrRouteCard({
   return (
     <section
       aria-label={mode === 'stop' ? (stop?.name ?? t('nextBusesHere')) : `Route ${routeEntry?.id}`}
-      className="safe-bottom pointer-events-auto fixed inset-x-0 bottom-0 z-[35] flex max-h-[75vh] flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-white/97 text-slate-900 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-20 sm:max-h-[calc(100vh-7rem)] sm:w-[378px] sm:rounded-2xl sm:border dark:border-slate-700/75 dark:bg-slate-950/97 dark:text-slate-100"
+      className="safe-bottom pointer-events-auto fixed inset-x-0 bottom-0 z-[35] flex max-h-[56vh] flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-white/97 text-slate-900 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-20 sm:max-h-[calc(100vh-7rem)] sm:w-[372px] sm:rounded-2xl sm:border dark:border-slate-700/75 dark:bg-slate-950/97 dark:text-slate-100"
     >
       <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
 
@@ -550,65 +550,76 @@ export function StopOrRouteCard({
                 )}
               </div>
             ) : (
-              <ul className="space-y-2">
-                {displayedRouteVehicles.slice(0, 10).map((item) => (
-                  <li
-                    key={item.vehicle.vehicleId}
-                    className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-900/75"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <Bus className="h-4 w-4 shrink-0" style={{ color: routeColor }} />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
-                              {item.vehicle.vehicleLabel}
-                            </span>
-                            <FreshnessBadge status={item.freshness} t={t} />
-                          </div>
-                          <div className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
-                            <Clock className="h-3 w-3" />
-                            <span>{formatAge(item.ageSec)}</span>
-                            {item.destination && (
-                              <span className="truncate">· → {item.destination}</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <div className="text-xs font-bold text-cyan-700 dark:text-cyan-300">
-                          {item.eta
-                            ? item.eta.isArriving
-                              ? t('arrivingAtStop')
-                              : item.eta.label
-                            : t('noData')}
-                        </div>
-                        {item.eta && (
-                          <span className="inline-block rounded bg-slate-200/80 px-1 text-[9px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                            {item.etaSource === 'LIVE_TU' ? t('liveEtaTag') : t('schedEtaTag')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-2 flex gap-2">
+              <ul className="space-y-1.5">
+                {displayedRouteVehicles.slice(0, 12).map((item) => {
+                  const dotStyle = getFreshnessStyle(item.freshness);
+                  const shortAge =
+                    item.ageSec === null
+                      ? '—'
+                      : item.ageSec < 60
+                        ? `${item.ageSec}s`
+                        : `${Math.floor(item.ageSec / 60)}m`;
+                  const contextLine = item.nextStopName
+                    ? `→ ${item.eta?.isArriving ? `${t('nearStopPrefix')} ` : ''}${item.nextStopName}`
+                    : item.destination
+                      ? `→ ${item.destination}`
+                      : t('dataUnavailable');
+                  return (
+                    <li key={item.vehicle.vehicleId}>
                       <button
                         type="button"
                         onClick={() => onSelectBus(item.vehicle)}
-                        className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-2.5 text-[11px] font-semibold text-slate-800 hover:border-cyan-500 dark:border-slate-700/80 dark:bg-slate-950/70 dark:text-slate-200 dark:hover:border-cyan-400/50"
+                        className="flex min-h-[58px] w-full items-center justify-between gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-cyan-500 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-900/75 dark:hover:border-cyan-400/50"
                       >
-                        {t('detailsBtn')}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className="inline-block h-2 w-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: dotStyle.color }}
+                              aria-hidden="true"
+                            />
+                            <span className="text-xs font-bold text-slate-900 dark:text-slate-50">
+                              {item.vehicle.vehicleLabel}
+                            </span>
+                            <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                              {getFreshnessLabel(item.freshness, t)} · {shortAge}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                            {contextLine}
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <div className="text-right">
+                            <div
+                              className={`text-sm font-extrabold leading-tight ${
+                                item.eta?.isArriving
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : 'text-cyan-700 dark:text-cyan-300'
+                              }`}
+                            >
+                              {item.eta
+                                ? item.eta.isArriving
+                                  ? t('etaNow')
+                                  : item.eta.label
+                                : '—'}
+                            </div>
+                            {item.eta && (
+                              <span className="text-[9px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                                {item.etaSource === 'LIVE_TU' ? t('liveEtaTag') : t('schedEtaTag')}
+                              </span>
+                            )}
+                          </div>
+                          <ChevronRight
+                            className="h-4 w-4 text-slate-400 dark:text-slate-500"
+                            aria-hidden="true"
+                          />
+                        </div>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onRideBus(item.vehicle)}
-                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-cyan-600 px-2.5 text-[11px] font-bold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
-                      >
-                        <Navigation className="h-3.5 w-3.5" />
-                        {t('rideThisBus')}
-                      </button>
-                    </div>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             )}
 
@@ -618,7 +629,7 @@ export function StopOrRouteCard({
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 text-xs font-semibold text-slate-700 hover:border-rose-400 hover:text-rose-700 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-rose-400/60 dark:hover:text-rose-200"
             >
               <X className="h-3.5 w-3.5" />
-              {t('clearRouteBtn')} (MTC {routeEntry.id})
+              {t('clearRouteBtn')} ({routeEntry.id})
             </button>
           </>
         )}

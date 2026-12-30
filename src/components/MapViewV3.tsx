@@ -8,12 +8,13 @@ import { classifyFreshness } from '../lib/freshness';
 import { createAccuracyCircleGeoJson } from '../lib/geolocation';
 import {
   buildPolylineIndex,
+  haversineMeters,
   interpolateAlongRoute,
   interpolateAngle,
   type LonLat,
   type PolylineIndex,
 } from '../lib/geo';
-import { getMetroLineColor, getRouteColor } from '../lib/routeColors';
+import { getMetroLineColor } from '../lib/routeColors';
 import { lookupTripInChunk, type StopsIndexLoaded } from '../services/staticData';
 import type { LiveVehicle, MetroStationV3, RouteChunkV3 } from '../types/transit';
 import { createBusMarkerElement, updateBusMarkerVisuals, type BusMarkerHandle } from './BusMarker';
@@ -22,7 +23,7 @@ const CARTO_DARK_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/
 const CARTO_LIGHT_STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
 const GUINDY_CENTER: [number, number] = [80.21308, 13.00927];
 const ANIMATION_DURATION_MS = 18_000;
-const BADGE_MIN_ZOOM = 13;
+const BADGE_MIN_ZOOM = 13.5;
 
 export interface MapFocusTarget {
   lon: number;
@@ -37,6 +38,7 @@ interface MapViewV3Props {
   stopsLoaded: StopsIndexLoaded | null;
   vehicles: LiveVehicle[];
   activeRouteChunk: RouteChunkV3 | null;
+  directionFilterLabel?: string | null;
   selectedBusId: string | null;
   rideBusId: string | null;
   showQaOverlay: boolean;
@@ -74,6 +76,7 @@ export function MapViewV3({
   stopsLoaded,
   vehicles,
   activeRouteChunk,
+  directionFilterLabel = null,
   selectedBusId,
   rideBusId,
   showQaOverlay,
@@ -136,22 +139,54 @@ export function MapViewV3({
     return lookup;
   }, [activeRouteChunk]);
 
+  // Determine which direction is "Your Direction" (bright Teal) vs Return (muted dashed Slate)
+  const routeDirectionMeta = useMemo(() => {
+    if (!activeRouteChunk) {
+      return {
+        primaryKey: null as string | null,
+        primaryDest: '',
+        hasReturn: false,
+      };
+    }
+    const entries = Object.entries(activeRouteChunk.directions);
+    const hint = directionFilterLabel?.trim().toLowerCase() ?? '';
+    let primaryEntry = entries[0];
+    if (hint) {
+      const matched = entries.find(([, d]) => d.destination.toLowerCase().includes(hint));
+      if (matched) primaryEntry = matched;
+    }
+    return {
+      primaryKey: primaryEntry?.[0] ?? null,
+      primaryDest: primaryEntry?.[1]?.destination ?? '',
+      hasReturn: entries.length > 1,
+    };
+  }, [activeRouteChunk, directionFilterLabel]);
+
   const activeRouteGeoJson = useMemo<GeoJSON.FeatureCollection>(() => {
     if (!activeRouteChunk) return { type: 'FeatureCollection', features: [] };
     const features: GeoJSON.Feature[] = [];
-    const canonicalSet = new Set(
-      Object.values(activeRouteChunk.directions).map((d) => d.canonical_shape_id),
-    );
-    const color = getRouteColor(activeRouteChunk.id);
+    const primaryShapeId = routeDirectionMeta.primaryKey
+      ? activeRouteChunk.directions[routeDirectionMeta.primaryKey]?.canonical_shape_id
+      : undefined;
+    const returnShapeIds = new Set<string>();
+    for (const [dKey, dir] of Object.entries(activeRouteChunk.directions)) {
+      if (dKey !== routeDirectionMeta.primaryKey) returnShapeIds.add(dir.canonical_shape_id);
+    }
+
     for (const [sid, coords] of Object.entries(activeRouteChunk.shapes)) {
+      const isPrimary = sid === primaryShapeId;
+      const isReturn = !isPrimary && returnShapeIds.has(sid);
       features.push({
         type: 'Feature',
-        properties: { shape_id: sid, is_canonical: canonicalSet.has(sid), color },
+        properties: {
+          shape_id: sid,
+          role: isPrimary ? 'primary' : isReturn ? 'return' : 'variant',
+        },
         geometry: { type: 'LineString', coordinates: coords },
       });
     }
     return { type: 'FeatureCollection', features };
-  }, [activeRouteChunk]);
+  }, [activeRouteChunk, routeDirectionMeta]);
 
   const activeGapsGeoJson = useMemo<GeoJSON.FeatureCollection>(() => {
     if (!activeRouteChunk) return { type: 'FeatureCollection', features: [] };
@@ -170,10 +205,17 @@ export function MapViewV3({
 
   const activeRouteStopsGeoJson = useMemo<GeoJSON.FeatureCollection>(() => {
     if (!activeRouteChunk || !stopsLoaded) return { type: 'FeatureCollection', features: [] };
+    const endpointIds = new Set<string>();
+    for (const dir of Object.values(activeRouteChunk.directions)) {
+      const first = dir.stops[0]?.[0];
+      const last = dir.stops[dir.stops.length - 1]?.[0];
+      if (first) endpointIds.add(first);
+      if (last) endpointIds.add(last);
+    }
     const seen = new Set<string>();
     const features: GeoJSON.Feature[] = [];
-    const color = getRouteColor(activeRouteChunk.id);
-    for (const dir of Object.values(activeRouteChunk.directions)) {
+    for (const [dKey, dir] of Object.entries(activeRouteChunk.directions)) {
+      const isPrimaryDir = dKey === routeDirectionMeta.primaryKey;
       for (const [sid] of dir.stops) {
         if (seen.has(sid)) continue;
         seen.add(sid);
@@ -181,13 +223,18 @@ export function MapViewV3({
         if (!s) continue;
         features.push({
           type: 'Feature',
-          properties: { stop_id: sid, name: s.name, color },
+          properties: {
+            stop_id: sid,
+            name: s.name,
+            is_endpoint: endpointIds.has(sid),
+            is_primary: isPrimaryDir,
+          },
           geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
         });
       }
     }
     return { type: 'FeatureCollection', features };
-  }, [activeRouteChunk, stopsLoaded]);
+  }, [activeRouteChunk, stopsLoaded, routeDirectionMeta.primaryKey]);
 
   const allStopsGeoJson = useMemo<GeoJSON.FeatureCollection>(() => {
     if (!stopsLoaded) return { type: 'FeatureCollection', features: [] };
@@ -296,38 +343,58 @@ export function MapViewV3({
 
       if (!map.getSource('active-route')) {
         map.addSource('active-route', { type: 'geojson', data: activeRouteDataRef.current });
+        // Faint non-canonical variant loops
         map.addLayer({
           id: 'active-route-variant',
           type: 'line',
           source: 'active-route',
-          filter: ['==', ['get', 'is_canonical'], false],
+          filter: ['==', ['get', 'role'], 'variant'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': ['get', 'color'],
-            'line-width': 2.2,
-            'line-opacity': 0.5,
+            'line-color': isLight ? '#94a3b8' : '#475569',
+            'line-width': 1.8,
+            'line-opacity': 0.3,
             'line-dasharray': [2, 2],
           },
         });
+        // Return / opposite direction: muted slate dashed thin line
+        map.addLayer({
+          id: 'active-route-return',
+          type: 'line',
+          source: 'active-route',
+          filter: ['==', ['get', 'role'], 'return'],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': isLight ? '#64748b' : '#94a3b8',
+            'line-width': 2.5,
+            'line-opacity': 0.45,
+            'line-dasharray': [2, 2],
+          },
+        });
+        // Your direction (outbound / selected destination): solid thick Teal/Cyan
         map.addLayer({
           id: 'active-route-glow',
           type: 'line',
           source: 'active-route',
-          filter: ['==', ['get', 'is_canonical'], true],
+          filter: ['==', ['get', 'role'], 'primary'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
-            'line-color': ['get', 'color'],
-            'line-width': 9,
-            'line-opacity': isLight ? 0.25 : 0.22,
+            'line-color': isLight ? '#0891b2' : '#06b6d4',
+            'line-width': 10,
+            'line-opacity': isLight ? 0.2 : 0.24,
           },
         });
         map.addLayer({
           id: 'active-route-main',
           type: 'line',
           source: 'active-route',
-          filter: ['==', ['get', 'is_canonical'], true],
+          filter: ['==', ['get', 'role'], 'primary'],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': ['get', 'color'], 'line-width': 3.6, 'line-opacity': 0.95 },
+          paint: {
+            'line-color': isLight ? '#0891b2' : '#06b6d4',
+            'line-width': 5,
+            'line-opacity': 1,
+          },
         });
       }
 
@@ -375,28 +442,49 @@ export function MapViewV3({
           id: 'all-mtc-stops-dot',
           type: 'circle',
           source: 'all-mtc-stops',
-          minzoom: 14.5,
+          minzoom: 15,
           paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 14.5, 4, 17, 6.5],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 3.8, 17, 6],
             'circle-color': isLight ? '#475569' : '#94a3b8',
             'circle-stroke-width': 1.5,
             'circle-stroke-color': isLight ? '#ffffff' : '#020617',
-            'circle-opacity': 0.85,
+            'circle-opacity': 0.8,
           },
         });
       }
 
       if (!map.getSource('active-route-stops')) {
         map.addSource('active-route-stops', { type: 'geojson', data: activeStopsDataRef.current });
+        // Intermediate stops hidden below zoom 13.5 to eliminate dot clutter
         map.addLayer({
           id: 'active-route-stops-dot',
           type: 'circle',
           source: 'active-route-stops',
+          filter: ['==', ['get', 'is_endpoint'], false],
+          minzoom: 13.5,
           paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 4, 15, 6.5],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 3.5, 16, 5.5],
             'circle-color': isLight ? '#ffffff' : '#0f172a',
-            'circle-stroke-width': 2,
-            'circle-stroke-color': ['get', 'color'],
+            'circle-stroke-width': 1.8,
+            'circle-stroke-color': [
+              'case',
+              ['get', 'is_primary'],
+              isLight ? '#0891b2' : '#06b6d4',
+              isLight ? '#64748b' : '#94a3b8',
+            ],
+          },
+        });
+        // Origin & Destination endpoints always visible
+        map.addLayer({
+          id: 'active-route-endpoints-dot',
+          type: 'circle',
+          source: 'active-route-stops',
+          filter: ['==', ['get', 'is_endpoint'], true],
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 5, 15, 7.5],
+            'circle-color': isLight ? '#0891b2' : '#06b6d4',
+            'circle-stroke-width': 2.5,
+            'circle-stroke-color': isLight ? '#ffffff' : '#020617',
           },
         });
       }
@@ -472,6 +560,16 @@ export function MapViewV3({
       map.getCanvas().style.cursor = 'pointer';
     });
     map.on('mouseleave', 'active-route-stops-dot', () => {
+      map.getCanvas().style.cursor = '';
+    });
+    map.on('click', 'active-route-endpoints-dot', (e) => {
+      const sid = String(e.features?.[0]?.properties?.stop_id ?? '');
+      if (sid) onSelectStopRef.current(sid);
+    });
+    map.on('mouseenter', 'active-route-endpoints-dot', () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'active-route-endpoints-dot', () => {
       map.getCanvas().style.cursor = '';
     });
     map.on('click', 'metro-stations-dot', (e) => {
@@ -701,26 +799,58 @@ export function MapViewV3({
     const visibleIds = new Set<string>();
     const busesMap = busesRef.current;
 
+    // Identify nearest live bus to user GPS so ONLY 1 bus pulses when nothing is selected
+    let nearestBusId: string | null = null;
+    if (!selectedBusIdRef.current && userLocation) {
+      let bestDist = Number.POSITIVE_INFINITY;
+      for (const v of vehicles) {
+        if (classifyFreshness(v.timestamp, nowSecRef.current) !== 'LIVE') continue;
+        const d = haversineMeters(userLocation, { lat: v.lat, lon: v.lon });
+        if (d < bestDist) {
+          bestDist = d;
+          nearestBusId = v.vehicleId;
+        }
+      }
+    }
+
+    // Check if any bus actually matches directionFilterLabel (don't dim all if 0 match!)
+    const hintNeedle = directionFilterLabel?.trim().toLowerCase() ?? '';
+    const tripMatchCount =
+      hintNeedle && activeRouteChunk
+        ? vehicles.filter((v) => {
+            if (activeRouteChunk.id !== v.routeId) return false;
+            const meta = lookupTripInChunk(activeRouteChunk, v.tripId);
+            return Boolean(meta?.destination.toLowerCase().includes(hintNeedle));
+          }).length
+        : 0;
+
     for (const vehicle of vehicles) {
       visibleIds.add(vehicle.vehicleId);
       const isActiveRoute = activeRouteChunk?.id === vehicle.routeId;
       const tripMeta = isActiveRoute ? lookupTripInChunk(activeRouteChunk, vehicle.tripId) : null;
       const matchedPoly = tripMeta ? (polylineByShapeId.get(tripMeta.shapeId) ?? null) : null;
+      const dimmed =
+        tripMatchCount > 0 &&
+        Boolean(hintNeedle) &&
+        isActiveRoute &&
+        (!tripMeta || !tripMeta.destination.toLowerCase().includes(hintNeedle));
 
       const existing = busesMap.get(vehicle.vehicleId);
       const freshness = classifyFreshness(vehicle.timestamp, nowSecRef.current);
+      const isSelected = selectedBusIdRef.current === vehicle.vehicleId;
+      const shouldPulse = isSelected || vehicle.vehicleId === nearestBusId;
 
       if (!existing) {
         const handle = createBusMarkerElement(vehicle.vehicleId, vehicle.routeId, () => {
           onSelectBusRef.current(vehicle);
         });
         const initialHeading = vehicle.bearing ?? 0;
-        updateBusMarkerVisuals(
-          handle,
-          freshness,
-          initialHeading,
-          selectedBusIdRef.current === vehicle.vehicleId,
-        );
+        updateBusMarkerVisuals(handle, freshness, initialHeading, {
+          selected: isSelected,
+          shouldPulse,
+          isActiveRoute,
+          dimmed,
+        });
         const marker = new maplibregl.Marker({ element: handle.element, anchor: 'center' })
           .setLngLat([vehicle.lon, vehicle.lat])
           .addTo(map);
@@ -754,12 +884,12 @@ export function MapViewV3({
         } else if (vehicle.bearing !== null) {
           existing.toHeading = vehicle.bearing;
         }
-        updateBusMarkerVisuals(
-          existing.handle,
-          freshness,
-          existing.currentHeading,
-          selectedBusIdRef.current === vehicle.vehicleId,
-        );
+        updateBusMarkerVisuals(existing.handle, freshness, existing.currentHeading, {
+          selected: isSelected,
+          shouldPulse,
+          isActiveRoute,
+          dimmed,
+        });
       }
     }
 
@@ -769,14 +899,54 @@ export function MapViewV3({
         busesMap.delete(vid);
       }
     }
-  }, [mapReady, vehicles, activeRouteChunk, polylineByShapeId]);
+  }, [mapReady, vehicles, activeRouteChunk, polylineByShapeId, directionFilterLabel, userLocation]);
 
   useEffect(() => {
+    let nearestBusId: string | null = null;
+    if (!selectedBusId && userLocation) {
+      let bestDist = Number.POSITIVE_INFINITY;
+      for (const [vid, entry] of busesRef.current.entries()) {
+        if (classifyFreshness(entry.vehicle.timestamp, nowSec) !== 'LIVE') continue;
+        const d = haversineMeters(userLocation, {
+          lat: entry.vehicle.lat,
+          lon: entry.vehicle.lon,
+        });
+        if (d < bestDist) {
+          bestDist = d;
+          nearestBusId = vid;
+        }
+      }
+    }
+    const hintNeedle = directionFilterLabel?.trim().toLowerCase() ?? '';
+    const tripMatchCount =
+      hintNeedle && activeRouteChunk
+        ? [...busesRef.current.values()].filter((e) => {
+            if (activeRouteChunk.id !== e.vehicle.routeId) return false;
+            const meta = lookupTripInChunk(activeRouteChunk, e.vehicle.tripId);
+            return Boolean(meta?.destination.toLowerCase().includes(hintNeedle));
+          }).length
+        : 0;
+
     for (const [vid, entry] of busesRef.current.entries()) {
       const freshness = classifyFreshness(entry.vehicle.timestamp, nowSec);
-      updateBusMarkerVisuals(entry.handle, freshness, entry.currentHeading, selectedBusId === vid);
+      const isSelected = selectedBusId === vid;
+      const isActiveRoute = activeRouteChunk?.id === entry.vehicle.routeId;
+      const tripMeta = isActiveRoute
+        ? lookupTripInChunk(activeRouteChunk, entry.vehicle.tripId)
+        : null;
+      const dimmed =
+        tripMatchCount > 0 &&
+        Boolean(hintNeedle) &&
+        isActiveRoute &&
+        (!tripMeta || !tripMeta.destination.toLowerCase().includes(hintNeedle));
+      updateBusMarkerVisuals(entry.handle, freshness, entry.currentHeading, {
+        selected: isSelected,
+        shouldPulse: isSelected || vid === nearestBusId,
+        isActiveRoute,
+        dimmed,
+      });
     }
-  }, [nowSec, selectedBusId]);
+  }, [nowSec, selectedBusId, userLocation, activeRouteChunk, directionFilterLabel]);
 
   useEffect(() => {
     if (!mapReady) return;
@@ -833,6 +1003,25 @@ export function MapViewV3({
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" aria-label="Live Chennai MTC Bus Map" />
+      {!rideBusId && activeRouteChunk && routeDirectionMeta.primaryDest && (
+        <div
+          aria-label="Route direction legend"
+          className="pointer-events-none fixed left-2.5 top-[68px] z-[22] flex max-w-[calc(100vw-1.25rem)] items-center gap-2.5 rounded-full border border-slate-300/90 bg-white/94 px-3 py-1 text-[10.5px] font-semibold text-slate-800 shadow-lg backdrop-blur-md sm:left-4 dark:border-slate-700/80 dark:bg-slate-950/92 dark:text-slate-100"
+        >
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <span className="inline-block h-1 w-4 shrink-0 rounded-full bg-cyan-600 dark:bg-cyan-500" />
+            <span className="truncate">
+              {t('toPrefix')} {routeDirectionMeta.primaryDest}
+            </span>
+          </span>
+          {routeDirectionMeta.hasReturn && (
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-slate-500 dark:text-slate-400">
+              <span className="inline-block w-4 border-t-2 border-dashed border-slate-500 dark:border-slate-400" />
+              <span>{t('returnDirLabel')}</span>
+            </span>
+          )}
+        </div>
+      )}
       {!rideBusId && (
         <button
           type="button"
