@@ -1,7 +1,15 @@
-import { estimateWalkMinutes } from './eta';
+import { estimateWalkMinutes, getIstDateParts, getIstMidnightEpoch } from './eta';
+import { formatIstClock } from './freshness';
 import { haversineMeters } from './geo';
 import type { Language } from './i18n';
-import type { MetroStationV3, RouteGraphData, StopIndexEntry } from '../types/transit';
+import type {
+  CalendarRule,
+  MetroStationV3,
+  RouteChunkV3,
+  RouteGraphData,
+  RouteIndexEntry,
+  StopIndexEntry,
+} from '../types/transit';
 
 export interface PlacePickV3 {
   id: string;
@@ -745,4 +753,180 @@ export function planCityJourneys(
       return a.totalDurationMin - b.totalDurationMin;
     })
     .slice(0, 8);
+}
+
+export interface RouteLiveCounts {
+  live: number;
+  aging: number;
+  stale: number;
+  active: number; // live + aging
+}
+
+/**
+ * Live-aware journey re-ranking:
+ * Within each transfer tier, routes with active live GPS buses (LIVE or AGING) rank
+ * ABOVE dead 0-live routes (e.g. D70 with live buses ranks above D70X with 0 live buses).
+ */
+export function rankJourneysWithLiveCounts(
+  options: JourneyOptionV3[],
+  liveByRoute: Map<string, RouteLiveCounts>,
+): JourneyOptionV3[] {
+  const scoreOption = (
+    opt: JourneyOptionV3,
+  ): { hasLive: number; hasActive: number; totalActive: number } => {
+    const busRoutes = opt.routeIdsToHighlight;
+    if (busRoutes.length === 0) return { hasLive: 0, hasActive: 0, totalActive: 0 };
+    let minLive = Number.POSITIVE_INFINITY;
+    let minActive = Number.POSITIVE_INFINITY;
+    let totalActive = 0;
+    for (const rid of busRoutes) {
+      const c = liveByRoute.get(rid.toUpperCase());
+      const l = c?.live ?? 0;
+      const a = c?.active ?? 0;
+      if (l < minLive) minLive = l;
+      if (a < minActive) minActive = a;
+      totalActive += a;
+    }
+    return {
+      hasLive: minLive > 0 ? 1 : 0,
+      hasActive: minActive > 0 ? 1 : 0,
+      totalActive,
+    };
+  };
+
+  return [...options].sort((a, b) => {
+    if (a.transfers !== b.transfers) return a.transfers - b.transfers;
+    const sa = scoreOption(a);
+    const sb = scoreOption(b);
+    if (sa.hasLive !== sb.hasLive) return sb.hasLive - sa.hasLive;
+    if (sa.hasActive !== sb.hasActive) return sb.hasActive - sa.hasActive;
+    if (sa.totalActive !== sb.totalActive) return sb.totalActive - sa.totalActive;
+    if (a.totalWalkM !== b.totalWalkM) return a.totalWalkM - b.totalWalkM;
+    return a.totalDurationMin - b.totalDurationMin;
+  });
+}
+
+export interface NextScheduledDepartureInfo {
+  epochSec: number;
+  istClock: string;
+  minutesAway: number;
+  destination: string;
+  directionId: number;
+}
+
+const WEEKDAY_KEYS = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+] as const;
+
+/**
+ * Find the next scheduled departure from a loaded RouteChunkV3 using Asia/Kolkata service dates
+ * and supporting after-midnight (>= 24:00:00) trips.
+ */
+export function findNextScheduledDeparture(
+  chunk: RouteChunkV3 | null,
+  nowSec: number,
+  calendar: CalendarRule[] = [],
+  serviceIds: string[] = ['Regular', 'HSC'],
+): NextScheduledDepartureInfo | null {
+  if (!chunk) return null;
+  const ist = getIstDateParts(nowSec);
+  const midnight = getIstMidnightEpoch(ist.ymd);
+  const dayKey = WEEKDAY_KEYS[ist.weekday];
+
+  const activeSvcIdx = new Set<number>();
+  serviceIds.forEach((sid, idx) => {
+    const rule = calendar.find((r) => r.service_id === sid);
+    if (!rule || !dayKey) {
+      activeSvcIdx.add(idx);
+    } else if (rule[dayKey] === '1') {
+      activeSvcIdx.add(idx);
+    }
+  });
+
+  let best: NextScheduledDepartureInfo | null = null;
+  for (const [dStr, dir] of Object.entries(chunk.directions)) {
+    const dirId = Number(dStr);
+    for (const [, svcIdx, , startSecs, afterMid] of dir.trips) {
+      if (activeSvcIdx.size > 0 && !activeSvcIdx.has(svcIdx)) continue;
+      // Also check previous-day after-midnight runs between 00:00 and 03:00 IST
+      const baseMidnight =
+        afterMid === 1 && ist.secondsSinceMidnight < 3 * 3600 ? midnight - 86400 : midnight;
+      const depEpoch = baseMidnight + startSecs;
+      if (depEpoch < nowSec - 30) continue;
+      if (!best || depEpoch < best.epochSec) {
+        best = {
+          epochSec: depEpoch,
+          istClock: formatIstClock(depEpoch).slice(0, 5),
+          minutesAway: Math.max(0, Math.ceil((depEpoch - nowSec) / 60)),
+          destination: dir.destination,
+          directionId: dirId,
+        };
+      }
+    }
+  }
+  return best;
+}
+
+export interface CorridorAlternative {
+  routeId: string;
+  sharedStops: number;
+  origin: string;
+  destination: string;
+}
+
+/**
+ * Find real MTC routes sharing >= 2 GTFS stops with the selected route
+ * (e.g. D70X -> D70, S12CT -> S97/other corridor routes).
+ */
+export function findCorridorAlternativeRoutes(
+  routeId: string,
+  graph: RouteGraphData | null,
+  routesById: Map<string, RouteIndexEntry>,
+  limit = 6,
+): CorridorAlternative[] {
+  if (!graph) return [];
+  const targetStops = new Set<string>();
+  const prefix = `${routeId}|`;
+  for (const [patKey, pat] of Object.entries(graph.patterns)) {
+    if (patKey.startsWith(prefix)) {
+      for (const sid of pat.s) targetStops.add(sid);
+    }
+  }
+  if (targetStops.size === 0) return [];
+
+  const sharedByRoute = new Map<string, Set<string>>();
+  for (const [patKey, pat] of Object.entries(graph.patterns)) {
+    const pipe = patKey.indexOf('|');
+    const otherId = pipe > 0 ? patKey.slice(0, pipe) : patKey;
+    if (otherId === routeId) continue;
+    for (const sid of pat.s) {
+      if (!targetStops.has(sid)) continue;
+      let s = sharedByRoute.get(otherId);
+      if (!s) {
+        s = new Set<string>();
+        sharedByRoute.set(otherId, s);
+      }
+      s.add(sid);
+    }
+  }
+
+  return [...sharedByRoute.entries()]
+    .filter(([, shared]) => shared.size >= 2)
+    .map(([otherId, shared]) => {
+      const meta = routesById.get(otherId);
+      return {
+        routeId: otherId,
+        sharedStops: shared.size,
+        origin: meta?.origin ?? '',
+        destination: meta?.destination ?? '',
+      };
+    })
+    .sort((a, b) => b.sharedStops - a.sharedStops)
+    .slice(0, limit);
 }

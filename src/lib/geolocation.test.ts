@@ -71,21 +71,28 @@ describe('geolocation helpers', () => {
     }
   });
 
-  it('sorts approaching buses chronologically and tags stale reports honestly as SCHED', () => {
+  it('sorts approaching buses chronologically and keeps GPS freshness separate from etaSource', () => {
     const now = 1_700_000_000;
     const vehicles = [
       makeVehicle('V_LATE', '515P', now - 400, 'S001', now + 1320),
+      makeVehicle('V_AGING', 'S97', now - 222, 'S001', now + 600), // 3m 42s ago -> AGING, never LIVE!
       makeVehicle('V_SOON', 'D70', now - 30, 'S001', now + 300),
     ];
 
     const list = findApproachingBusesForStop('S001', vehicles, now);
-    expect(list).toHaveLength(2);
+    expect(list).toHaveLength(3);
     expect(list[0]?.routeId).toBe('D70');
-    expect(list[0]?.source).toBe('LIVE');
+    expect(list[0]?.freshness).toBe('LIVE');
+    expect(list[0]?.etaSource).toBe('LIVE_TU');
     expect(list[0]?.etaMin).toBe(5);
-    expect(list[1]?.routeId).toBe('515P');
-    expect(list[1]?.source).toBe('SCHED');
-    expect(list[1]?.etaMin).toBe(22);
+
+    expect(list[1]?.routeId).toBe('S97');
+    expect(list[1]?.freshness).toBe('AGING');
+    expect(list[1]?.etaSource).toBe('LIVE_TU');
+
+    expect(list[2]?.routeId).toBe('515P');
+    expect(list[2]?.freshness).toBe('STALE');
+    expect(list[2]?.etaMin).toBe(22);
   });
 
   it('finds nearest stop and next bus honestly (returns null when no ETA exists)', () => {

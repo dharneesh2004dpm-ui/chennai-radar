@@ -88,12 +88,15 @@ export function GlobalSearchModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/98 shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-300 bg-white/98 shadow-2xl dark:border-slate-700/80 dark:bg-slate-950/98"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="flex items-center gap-2 border-b border-slate-800 px-3 py-2.5">
-          <Search className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+        <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2.5 dark:border-slate-800">
+          <Search
+            className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400"
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             type="text"
@@ -101,14 +104,14 @@ export function GlobalSearchModal({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('searchPlaceholder')}
             aria-label={t('searchPlaceholder')}
-            className="min-h-[36px] flex-1 bg-transparent text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none"
+            className="min-h-[36px] flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search query"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -117,7 +120,7 @@ export function GlobalSearchModal({
             type="button"
             onClick={onClose}
             aria-label={t('close')}
-            className="flex h-9 items-center justify-center rounded-lg border border-slate-700/70 px-2.5 text-[11px] font-semibold text-slate-300 hover:border-slate-500 hover:text-white"
+            className="flex h-9 items-center justify-center rounded-lg border border-slate-300 px-2.5 text-[11px] font-semibold text-slate-700 hover:border-slate-500 hover:text-slate-950 dark:border-slate-700/70 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-white"
           >
             Esc
           </button>
@@ -125,7 +128,9 @@ export function GlobalSearchModal({
 
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {items.length === 0 ? (
-            <p className="px-3 py-6 text-center text-xs text-slate-400">{t('searchNoResults')}</p>
+            <p className="px-3 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              {t('searchNoResults')}
+            </p>
           ) : (
             <ul role="listbox" aria-label={t('searchTitle')} className="space-y-1">
               {items.map((item, idx) => {
@@ -141,35 +146,35 @@ export function GlobalSearchModal({
                       }}
                       className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left transition ${
                         selected
-                          ? 'bg-cyan-500/15 text-white ring-1 ring-cyan-400/40'
-                          : 'text-slate-200 hover:bg-slate-900'
+                          ? 'bg-cyan-500/15 text-slate-950 ring-1 ring-cyan-500/40 dark:text-white dark:ring-cyan-400/40'
+                          : 'text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-900'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         {item.category === 'metro' ? (
-                          <TrainFront className="h-4 w-4 shrink-0 text-cyan-400" />
+                          <TrainFront className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
                         ) : item.category === 'route' ? (
                           <Bus
                             className="h-4 w-4 shrink-0"
                             style={{
-                              color: item.routeId ? getRouteColor(item.routeId) : '#38bdf8',
+                              color: item.routeId ? getRouteColor(item.routeId) : '#0891b2',
                             }}
                           />
                         ) : item.category === 'bus' ? (
-                          <Navigation className="h-4 w-4 shrink-0 text-emerald-400" />
+                          <Navigation className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+                          <MapPin className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
                         )}
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-slate-100">
+                          <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                             {item.title}
                           </div>
-                          <div className="truncate text-[10.5px] text-slate-400">
+                          <div className="truncate text-[10.5px] text-slate-500 dark:text-slate-400">
                             {item.subtitle}
                           </div>
                         </div>
                       </div>
-                      <span className="hidden shrink-0 rounded bg-slate-800/80 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-300 sm:inline">
+                      <span className="hidden shrink-0 rounded bg-slate-200 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-700 sm:inline dark:bg-slate-800/80 dark:text-slate-300">
                         {categoryLabel(item.category)}
                       </span>
                     </button>
@@ -180,7 +185,7 @@ export function GlobalSearchModal({
           )}
         </div>
 
-        <div className="border-t border-slate-800 px-3 py-2 text-[10px] text-slate-400">
+        <div className="border-t border-slate-200 px-3 py-2 text-[10px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
           {t('searchHint')}
         </div>
       </div>

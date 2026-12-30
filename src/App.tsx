@@ -8,9 +8,11 @@ import {
   Loader2,
   Map as MapIcon,
   MapPin,
+  Moon,
   RotateCcw,
   Route,
   Search,
+  Sun,
   X,
 } from 'lucide-react';
 import { BusDetailsPanelV3 } from './components/BusDetailsPanelV3';
@@ -26,8 +28,10 @@ import { MetroFeederPanelV3 } from './components/MetroFeederPanelV3';
 import { RideModeHud } from './components/RideModeHud';
 import { StopOrRouteCard } from './components/StopOrRouteCard';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { useLanguage } from './contexts/language';
-import { classifyFreshness } from './lib/freshness';
+import { useTheme } from './contexts/theme';
+import { summarizeVehicleFreshness } from './lib/freshness';
 import {
   findNearestStopAndNextBus,
   GEO_ERROR_MESSAGE_KEY,
@@ -60,34 +64,31 @@ const DEFAULT_GO_STATE: GoSomewhereState = {
 
 function ChennaiRadarV3App() {
   const { lang, toggleLang, t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [bootData, setBootData] = useState<BootDataV3 | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
 
-  // Lazily loaded heavy indexes (only fetched on demand!)
   const [stopsLoaded, setStopsLoaded] = useState<StopsIndexLoaded | null>(null);
   const [graphLoaded, setGraphLoaded] = useState<RouteGraphLoaded | null>(null);
   const [loadingLazy, setLoadingLazy] = useState(false);
 
-  // Navigation, drawer history & progressive disclosure state
   const [screen, setScreen] = useState<ScreenMode>('home');
   const [drawer, setDrawer] = useState<DrawerMode>('none');
   const [drawerHistory, setDrawerHistory] = useState<DrawerMode[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [showQaOverlay, setShowQaOverlay] = useState(false);
 
-  // Lifted Go Somewhere state so minimizing with X never wipes user input!
   const [goState, setGoState] = useState<GoSomewhereState>(DEFAULT_GO_STATE);
   const [goMinimized, setGoMinimized] = useState(false);
 
-  // Active selection & live data
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [directionFilterLabel, setDirectionFilterLabel] = useState<string | null>(null);
   const [activeRouteChunk, setActiveRouteChunk] = useState<RouteChunkV3 | null>(null);
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
   const [selectedMetroId, setSelectedMetroId] = useState<string>('guindy');
   const [selectedBus, setSelectedBus] = useState<LiveVehicle | null>(null);
   const [rideBusId, setRideBusId] = useState<string | null>(null);
 
-  // Live GPS state + accuracy halo + Nearest Stop toast
   const [userLocation, setUserLocation] = useState<LonLat | null>(null);
   const [userAccuracyM, setUserAccuracyM] = useState<number | null>(null);
   const [locatingUser, setLocatingUser] = useState(false);
@@ -137,7 +138,6 @@ function ChennaiRadarV3App() {
     });
   }, []);
 
-  // Load tiny boot bundle (~26 KB gz)
   useEffect(() => {
     const controller = new AbortController();
     loadBootData(controller.signal)
@@ -152,7 +152,6 @@ function ChennaiRadarV3App() {
     return () => controller.abort();
   }, []);
 
-  // Fetch tiny citywide live summary (< 1 KB) for Home Screen pulse
   useEffect(() => {
     fetchLiveFeed({ summary: true })
       .then((p) => setCitySummary(p))
@@ -161,7 +160,6 @@ function ChennaiRadarV3App() {
       });
   }, []);
 
-  // Lazily load stops_index.json / route_graph.json when first needed
   const ensureStopsLoaded = useCallback(async (): Promise<StopsIndexLoaded | null> => {
     if (stopsLoaded) return stopsLoaded;
     setLoadingLazy(true);
@@ -189,14 +187,12 @@ function ChennaiRadarV3App() {
     }
   }, []);
 
-  // When entering Map mode, quietly preload stops_index so tapped stops work immediately
   useEffect(() => {
     if (screen === 'map' && !stopsLoaded) {
       void ensureStopsLoaded();
     }
   }, [screen, stopsLoaded, ensureStopsLoaded]);
 
-  // On-demand LRU route chunk loader (~4 KB gz average!)
   useEffect(() => {
     if (!selectedRouteId) {
       setActiveRouteChunk(null);
@@ -209,7 +205,6 @@ function ChennaiRadarV3App() {
     return () => controller.abort();
   }, [selectedRouteId]);
 
-  // Poll /api/live filtered by active route OR visible viewport bbox (only when Map is open!)
   const pollMapLive = useCallback(async (): Promise<void> => {
     if (screen !== 'map') return;
     liveAbortRef.current?.abort();
@@ -226,9 +221,12 @@ function ChennaiRadarV3App() {
       if (controller.signal.aborted) return;
       setLiveFeed(payload);
       setLiveError(payload.ok ? null : (payload.error ?? 'Live feed unavailable'));
+      // Guard against stale-cache polls regressing selectedBus backwards in time
       if (selectedBus) {
         const updated = payload.vehicles.find((v) => v.vehicleId === selectedBus.vehicleId);
-        if (updated) setSelectedBus(updated);
+        if (updated && updated.timestamp >= selectedBus.timestamp) {
+          setSelectedBus(updated);
+        }
       }
     } catch (err: unknown) {
       if (controller.signal.aborted) return;
@@ -250,13 +248,11 @@ function ChennaiRadarV3App() {
     };
   }, [screen, pollMapLive]);
 
-  // 1-second freshness tick
   useEffect(() => {
     const clock = window.setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);
     return () => window.clearInterval(clock);
   }, []);
 
-  // Keyboard shortcuts: Ctrl+K (Search) & Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -285,17 +281,7 @@ function ChennaiRadarV3App() {
   }, [searchOpen, rideBusId, drawer, selectedBus, ensureStopsLoaded]);
 
   const vehicles = useMemo(() => liveFeed?.vehicles ?? [], [liveFeed]);
-  const liveCounts = useMemo(() => {
-    const c = { live: 0, aging: 0, stale: 0, unknown: 0 };
-    for (const v of vehicles) {
-      const f = classifyFreshness(v.timestamp, nowSec);
-      if (f === 'LIVE') c.live += 1;
-      else if (f === 'AGING') c.aging += 1;
-      else if (f === 'STALE') c.stale += 1;
-      else c.unknown += 1;
-    }
-    return c;
-  }, [vehicles, nowSec]);
+  const liveCounts = useMemo(() => summarizeVehicleFreshness(vehicles, nowSec), [vehicles, nowSec]);
 
   const stopNamesMap = useMemo(() => {
     if (!stopsLoaded) return undefined;
@@ -376,8 +362,9 @@ function ChennaiRadarV3App() {
   );
 
   const handleSelectRoute = useCallback(
-    (routeId: string, pushHistory = true): void => {
+    (routeId: string, pushHistory = true, dirHint: string | null = null): void => {
       setSelectedRouteId(routeId);
+      setDirectionFilterLabel(dirHint);
       setSelectedBus(null);
       setScreen('map');
       openDrawer('route', pushHistory);
@@ -387,6 +374,7 @@ function ChennaiRadarV3App() {
 
   const handleClearRoute = useCallback((): void => {
     setSelectedRouteId(null);
+    setDirectionFilterLabel(null);
     setSelectedBus(null);
     if (drawer === 'route' || drawer === 'bus') {
       setDrawer('none');
@@ -406,7 +394,6 @@ function ChennaiRadarV3App() {
     [ensureStopsLoaded, openDrawer],
   );
 
-  // Explicit "Locate Me" flow: high-accuracy GPS + halo + nearest stop + next approaching bus ETA
   const handleLocateMe = useCallback(async (): Promise<void> => {
     setLocatingUser(true);
     setGeoToastKey(null);
@@ -457,7 +444,7 @@ function ChennaiRadarV3App() {
       setSearchOpen(false);
       setScreen('map');
       if (item.category === 'route' && item.routeId) {
-        handleSelectRoute(item.routeId, false);
+        handleSelectRoute(item.routeId, false, null);
         return;
       }
       if (item.category === 'metro' && item.metroStation) {
@@ -483,15 +470,17 @@ function ChennaiRadarV3App() {
 
   if (bootError) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-slate-950 p-6">
-        <div className="max-w-md rounded-2xl border border-red-500/30 bg-slate-900/90 p-6 text-center shadow-2xl">
-          <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-red-400" />
-          <h1 className="mb-2 text-base font-semibold text-slate-50">{t('loadErrorTitle')}</h1>
-          <p className="mb-4 text-xs text-slate-300">{bootError}</p>
+      <div className="flex h-full w-full items-center justify-center bg-slate-100 p-6 dark:bg-slate-950">
+        <div className="max-w-md rounded-2xl border border-red-500/30 bg-white p-6 text-center shadow-2xl dark:bg-slate-900/90">
+          <AlertTriangle className="mx-auto mb-3 h-8 w-8 text-red-500 dark:text-red-400" />
+          <h1 className="mb-2 text-base font-semibold text-slate-900 dark:text-slate-50">
+            {t('loadErrorTitle')}
+          </h1>
+          <p className="mb-4 text-xs text-slate-600 dark:text-slate-300">{bootError}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-xs font-semibold text-white dark:bg-cyan-500 dark:text-slate-950"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             {t('retry')}
@@ -503,8 +492,8 @@ function ChennaiRadarV3App() {
 
   if (!bootData) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-slate-950 text-slate-200">
-        <Loader2 className="h-7 w-7 animate-spin text-cyan-400" />
+      <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200">
+        <Loader2 className="h-7 w-7 animate-spin text-cyan-600 dark:text-cyan-400" />
         <p className="text-sm font-medium">{t('loadingData')}</p>
       </div>
     );
@@ -515,10 +504,9 @@ function ChennaiRadarV3App() {
   const shortTo = goState.toQuery.split('(')[0]?.trim() || 'To';
 
   return (
-    <main className="relative h-full w-full overflow-x-hidden overflow-y-hidden bg-slate-950">
-      {/* Clean Minimal Top Bar (Shared across Home & Map) */}
+    <main className="relative h-full w-full overflow-x-hidden overflow-y-hidden bg-slate-100 dark:bg-slate-950">
       {!isRiding && (
-        <header className="safe-top pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-2.5 pb-1 sm:px-4">
+        <header className="safe-top pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-1.5 px-2.5 pb-1 sm:px-4">
           <div className="pointer-events-auto flex min-w-0 items-center gap-1.5">
             <button
               type="button"
@@ -527,12 +515,12 @@ function ChennaiRadarV3App() {
                 setDrawer('none');
                 setDrawerHistory([]);
               }}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-700/70 bg-slate-950/90 px-2.5 text-xs font-bold text-slate-50 shadow-lg backdrop-blur-md transition hover:border-cyan-400/50 sm:gap-2 sm:px-3"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-slate-300/90 bg-white/94 px-2.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition hover:border-cyan-500 sm:gap-2 sm:px-3 dark:border-slate-700/70 dark:bg-slate-950/90 dark:text-slate-50 dark:hover:border-cyan-400/50"
             >
-              <Home className="h-3.5 w-3.5 text-cyan-400" aria-hidden="true" />
+              <Home className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
               <span>{screen === 'home' ? t('appName') : t('backHome')}</span>
-              <span className="rounded bg-cyan-500/20 px-1 py-0.5 text-[9.5px] font-bold text-cyan-300">
-                V3.1
+              <span className="hidden rounded bg-cyan-500/15 px-1 py-0.5 text-[9.5px] font-bold text-cyan-700 sm:inline dark:bg-cyan-500/20 dark:text-cyan-300">
+                V3.2
               </span>
             </button>
 
@@ -542,19 +530,19 @@ function ChennaiRadarV3App() {
                 onClick={handleClearRoute}
                 aria-label={`${t('clearRouteBtn')} MTC ${selectedRouteId}`}
                 title={t('clearRouteBtn')}
-                className="inline-flex h-11 min-w-0 items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-slate-950/92 px-2.5 text-xs font-bold text-cyan-200 shadow-lg backdrop-blur-md transition hover:border-rose-400/60 hover:text-rose-200"
+                className="inline-flex h-11 min-w-0 items-center gap-1.5 rounded-xl border border-cyan-600/40 bg-white/95 px-2.5 text-xs font-bold text-cyan-800 shadow-lg backdrop-blur-md transition hover:border-rose-500 hover:text-rose-700 dark:border-cyan-500/45 dark:bg-slate-950/92 dark:text-cyan-200 dark:hover:border-rose-400/60 dark:hover:text-rose-200"
               >
                 <span
                   className="inline-block h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: getRouteColor(selectedRouteId) }}
                 />
                 <span className="truncate">MTC {selectedRouteId}</span>
-                <X className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                <X className="h-3.5 w-3.5 shrink-0 opacity-75" />
               </button>
             )}
           </div>
 
-          <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+          <div className="pointer-events-auto flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => {
@@ -562,22 +550,36 @@ function ChennaiRadarV3App() {
                 setSearchOpen(true);
               }}
               aria-label={`${t('searchButton')} (Ctrl+K)`}
-              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-700/70 bg-slate-950/90 px-2.5 text-xs font-medium text-slate-200 shadow-lg backdrop-blur-md hover:border-cyan-400/50 sm:px-3"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-300/90 bg-white/94 px-2.5 text-xs font-medium text-slate-800 shadow-lg backdrop-blur-md hover:border-cyan-500 sm:px-3 dark:border-slate-700/70 dark:bg-slate-950/90 dark:text-slate-200 dark:hover:border-cyan-400/50"
             >
-              <Search className="h-4 w-4 text-cyan-400" />
+              <Search className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               <span className="hidden sm:inline">{t('searchButton')}</span>
-              <kbd className="hidden rounded bg-slate-800 px-1 py-0.5 text-[9.5px] font-semibold text-slate-300 md:inline">
+              <kbd className="hidden rounded bg-slate-200 px-1 py-0.5 text-[9.5px] font-semibold text-slate-700 md:inline dark:bg-slate-800 dark:text-slate-300">
                 Ctrl K
               </kbd>
             </button>
 
             <button
               type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? t('switchToLight') : t('switchToDark')}
+              title={theme === 'dark' ? t('switchToLight') : t('switchToDark')}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300/90 bg-white/94 text-slate-800 shadow-lg backdrop-blur-md transition hover:border-cyan-500 dark:border-slate-700/70 dark:bg-slate-950/90 dark:text-amber-300 dark:hover:border-cyan-400/50"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4 text-slate-700" />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={toggleLang}
               aria-label={lang === 'en' ? 'Switch language to Tamil' : 'Switch language to English'}
-              className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-700/70 bg-slate-950/90 px-2.5 text-xs font-semibold text-slate-200 shadow-lg backdrop-blur-md hover:border-cyan-400/50"
+              className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-300/90 bg-white/94 px-2.5 text-xs font-semibold text-slate-800 shadow-lg backdrop-blur-md hover:border-cyan-500 dark:border-slate-700/70 dark:bg-slate-950/90 dark:text-slate-200 dark:hover:border-cyan-400/50"
             >
-              <Languages className="h-4 w-4 text-cyan-400" />
+              <Languages className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
               <span>{lang === 'en' ? 'தமிழ்' : 'EN'}</span>
             </button>
 
@@ -589,8 +591,8 @@ function ChennaiRadarV3App() {
                 aria-label={t('qaShapes')}
                 className={`inline-flex h-11 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium shadow-lg backdrop-blur-md ${
                   showQaOverlay
-                    ? 'border-rose-400/60 bg-rose-500/20 text-rose-200'
-                    : 'border-slate-700/70 bg-slate-950/90 text-slate-300 hover:text-white'
+                    ? 'border-rose-500/60 bg-rose-500/15 text-rose-700 dark:border-rose-400/60 dark:bg-rose-500/20 dark:text-rose-200'
+                    : 'border-slate-300/90 bg-white/94 text-slate-700 hover:text-slate-950 dark:border-slate-700/70 dark:bg-slate-950/90 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
                 <Bug className="h-4 w-4" />
@@ -602,7 +604,7 @@ function ChennaiRadarV3App() {
               <button
                 type="button"
                 onClick={() => setScreen('map')}
-                className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-cyan-500 px-3 text-xs font-bold text-slate-950 shadow-lg hover:bg-cyan-400"
+                className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-cyan-600 px-3 text-xs font-bold text-white shadow-lg hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
               >
                 <MapIcon className="h-4 w-4" />
                 <span className="hidden sm:inline">{t('navRadar')}</span>
@@ -612,7 +614,6 @@ function ChennaiRadarV3App() {
         </header>
       )}
 
-      {/* Home Screen (Progressive Disclosure) */}
       {screen === 'home' && (
         <HomeScreen
           bootData={bootData}
@@ -624,10 +625,10 @@ function ChennaiRadarV3App() {
         />
       )}
 
-      {/* Full Chennai Live Map / Radar */}
       {screen === 'map' && (
         <>
           <MapViewV3
+            theme={theme}
             metroStations={bootData.metroAll.stations}
             stopsLoaded={stopsLoaded}
             vehicles={vehicles}
@@ -648,7 +649,6 @@ function ChennaiRadarV3App() {
             onBoundsChange={setMapBbox}
           />
 
-          {/* Top Floating Status Strip: Collapsed Go Accordion Pill, GPS Nearest Stop Banner, GPS Error, Truncated */}
           {!isRiding && drawer === 'none' && (
             <div className="pointer-events-none fixed inset-x-2.5 top-[68px] z-[25] flex flex-col items-center gap-3">
               {goMinimized && (
@@ -657,24 +657,27 @@ function ChennaiRadarV3App() {
                   onClick={handleOpenGo}
                   aria-expanded="false"
                   aria-label={`${t('searchSummaryPrefix')} ${shortFrom} → ${shortTo} — ${t('tapToReopen')}`}
-                  className="pointer-events-auto inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full border border-cyan-400/50 bg-slate-950/94 px-3.5 text-xs font-semibold text-cyan-100 shadow-2xl backdrop-blur-md transition hover:border-cyan-300 hover:bg-cyan-500/10"
+                  className="pointer-events-auto inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full border border-cyan-600/45 bg-white/95 px-3.5 text-xs font-semibold text-cyan-900 shadow-2xl backdrop-blur-md transition hover:border-cyan-500 hover:bg-cyan-50 dark:border-cyan-400/50 dark:bg-slate-950/94 dark:text-cyan-100 dark:hover:border-cyan-300 dark:hover:bg-cyan-500/10"
                 >
-                  <Route className="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+                  <Route className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
                   <span className="truncate">
                     {t('searchSummaryPrefix')} {shortFrom} → {shortTo} — {t('tapToReopen')}
                   </span>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-300"
+                    aria-hidden="true"
+                  />
                 </button>
               )}
 
               {nearestBanner && (
-                <div className="pointer-events-auto flex max-w-full items-center overflow-hidden rounded-2xl border border-sky-400/45 bg-slate-950/94 shadow-2xl backdrop-blur-md">
+                <div className="pointer-events-auto flex max-w-full items-center overflow-hidden rounded-2xl border border-sky-500/45 bg-white/95 shadow-2xl backdrop-blur-md dark:border-sky-400/45 dark:bg-slate-950/94">
                   <button
                     type="button"
                     onClick={() => handleSelectStop(nearestBanner.stop.stopId, false)}
-                    className="inline-flex min-h-[44px] min-w-0 items-center gap-2 px-3.5 py-1.5 text-left text-xs text-slate-100 hover:bg-sky-500/10"
+                    className="inline-flex min-h-[44px] min-w-0 items-center gap-2 px-3.5 py-1.5 text-left text-xs text-slate-900 hover:bg-sky-500/10 dark:text-slate-100"
                   >
-                    <MapPin className="h-4 w-4 shrink-0 text-sky-400" />
+                    <MapPin className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
                     <span className="truncate">
                       <strong>{t('nearestStopPrefix')}</strong> {nearestBanner.stop.name}
                       {nearestBanner.nextBus
@@ -682,7 +685,7 @@ function ChennaiRadarV3App() {
                             nearestBanner.nextBus.isArriving
                               ? t('arrivingAtStop')
                               : nearestBanner.nextBus.etaLabel
-                          } (${nearestBanner.nextBus.source})`
+                          } (${nearestBanner.nextBus.freshness})`
                         : ` · ${nearestBanner.distM} m`}
                     </span>
                   </button>
@@ -690,7 +693,7 @@ function ChennaiRadarV3App() {
                     type="button"
                     onClick={() => setNearestBanner(null)}
                     aria-label={t('close')}
-                    className="flex h-11 w-10 shrink-0 items-center justify-center border-l border-slate-800 text-slate-400 hover:text-white"
+                    className="flex h-11 w-10 shrink-0 items-center justify-center border-l border-slate-200 text-slate-500 hover:text-slate-900 dark:border-slate-800 dark:text-slate-400 dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -698,14 +701,14 @@ function ChennaiRadarV3App() {
               )}
 
               {geoToastKey && (
-                <div className="pointer-events-auto flex max-w-md items-center gap-2 rounded-2xl border border-amber-500/45 bg-slate-950/95 px-3 py-2 text-xs text-amber-200 shadow-2xl backdrop-blur-md">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                <div className="pointer-events-auto flex max-w-md items-center gap-2 rounded-2xl border border-amber-500/45 bg-white/96 px-3 py-2 text-xs text-amber-800 shadow-2xl backdrop-blur-md dark:bg-slate-950/95 dark:text-amber-200">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
                   <span className="flex-1">{t(geoToastKey)}</span>
                   <button
                     type="button"
                     onClick={() => setGeoToastKey(null)}
                     aria-label={t('close')}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:text-white"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -714,7 +717,7 @@ function ChennaiRadarV3App() {
 
               {liveFeed?.truncated && (
                 <div
-                  className={`rounded-full border border-amber-500/40 bg-slate-950/90 px-3 py-1 text-[10.5px] font-medium text-amber-200 shadow-lg backdrop-blur-md ${
+                  className={`rounded-full border border-amber-500/45 bg-white/94 px-3 py-1 text-[10.5px] font-medium text-amber-800 shadow-lg backdrop-blur-md dark:border-amber-500/40 dark:bg-slate-950/90 dark:text-amber-200 ${
                     goMinimized ? 'mt-1.5' : ''
                   }`}
                 >
@@ -767,6 +770,7 @@ function ChennaiRadarV3App() {
               graphLoaded={graphLoaded}
               loadingData={loadingLazy}
               metroStations={bootData.metroAll.stations}
+              nowSec={nowSec}
               onMinimize={handleMinimizeGo}
               onClearSearch={() => {
                 setGoState({ fromQuery: '', toQuery: '', fromPick: null, toPick: null });
@@ -777,9 +781,10 @@ function ChennaiRadarV3App() {
                 setUserAccuracyM(acc);
                 panTo(lon, lat, 15.0);
               }}
-              onViewRouteOnMap={(routeId, lon, lat) => {
+              onViewRouteOnMap={(routeId, lon, lat, dirHint) => {
                 setGoMinimized(true);
                 setSelectedRouteId(routeId);
+                setDirectionFilterLabel(dirHint ?? null);
                 openDrawer('route', true);
                 panTo(lon, lat, 13.8);
               }}
@@ -835,6 +840,11 @@ function ChennaiRadarV3App() {
               mode="stop"
               stop={selectedStopEntry}
               routeEntry={null}
+              routeChunk={null}
+              graphLoaded={graphLoaded}
+              routesById={bootData.routesById}
+              calendar={bootData.manifest.calendar}
+              serviceIds={bootData.manifest.service_ids}
               vehicles={vehicles}
               userLocation={userLocation}
               nowSec={nowSec}
@@ -844,10 +854,11 @@ function ChennaiRadarV3App() {
                 setDrawer('none');
                 setDrawerHistory([]);
               }}
-              onSelectRoute={(rid) => handleSelectRoute(rid, true)}
+              onSelectRoute={(rid) => handleSelectRoute(rid, true, null)}
               onClearRoute={handleClearRoute}
               onSelectBus={(v) => handleSelectBus(v, true)}
               onRideBus={handleRideBus}
+              onEnsureGraph={() => void ensurePlannerData()}
             />
           )}
 
@@ -856,6 +867,12 @@ function ChennaiRadarV3App() {
               mode="route"
               stop={null}
               routeEntry={selectedRouteEntry}
+              routeChunk={activeRouteChunk?.id === selectedRouteEntry.id ? activeRouteChunk : null}
+              graphLoaded={graphLoaded}
+              routesById={bootData.routesById}
+              calendar={bootData.manifest.calendar}
+              serviceIds={bootData.manifest.service_ids}
+              directionFilterLabel={directionFilterLabel}
               vehicles={vehicles}
               userLocation={userLocation}
               nowSec={nowSec}
@@ -865,10 +882,11 @@ function ChennaiRadarV3App() {
                 setDrawer('none');
                 setDrawerHistory([]);
               }}
-              onSelectRoute={(rid) => handleSelectRoute(rid, true)}
+              onSelectRoute={(rid) => handleSelectRoute(rid, true, null)}
               onClearRoute={handleClearRoute}
               onSelectBus={(v) => handleSelectBus(v, true)}
               onRideBus={handleRideBus}
+              onEnsureGraph={() => void ensurePlannerData()}
             />
           )}
 
@@ -909,9 +927,11 @@ function ChennaiRadarV3App() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <LanguageProvider>
-        <ChennaiRadarV3App />
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <ChennaiRadarV3App />
+        </LanguageProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

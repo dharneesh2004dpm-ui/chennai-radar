@@ -41,9 +41,9 @@ interface BusDetailsPanelV3Props {
 }
 
 const CONFIDENCE_STYLES = {
-  HIGH: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/35',
-  MEDIUM: 'bg-amber-500/15 text-amber-300 ring-amber-500/35',
-  LOW: 'bg-slate-500/15 text-slate-200 ring-slate-500/35',
+  HIGH: 'bg-emerald-500/15 text-emerald-800 ring-emerald-500/35 dark:text-emerald-300',
+  MEDIUM: 'bg-amber-500/15 text-amber-800 ring-amber-500/35 dark:text-amber-300',
+  LOW: 'bg-slate-200 text-slate-700 ring-slate-300 dark:bg-slate-500/15 dark:text-slate-200 dark:ring-slate-500/35',
 } as const;
 
 export function BusDetailsPanelV3({
@@ -173,9 +173,9 @@ export function BusDetailsPanelV3({
   return (
     <section
       aria-label={`Bus ${vehicle.routeId} details`}
-      className="safe-bottom pointer-events-auto fixed inset-x-0 bottom-0 z-[35] max-h-[72vh] overflow-y-auto rounded-t-3xl border-t border-slate-700/70 bg-slate-950/97 p-4 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-20 sm:max-h-[calc(100vh-7rem)] sm:w-[360px] sm:rounded-2xl sm:border"
+      className="safe-bottom pointer-events-auto fixed inset-x-0 bottom-0 z-[35] max-h-[72vh] overflow-y-auto rounded-t-3xl border-t border-slate-200 bg-white/97 p-4 text-slate-900 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-20 sm:max-h-[calc(100vh-7rem)] sm:w-[366px] sm:rounded-2xl sm:border dark:border-slate-700/70 dark:bg-slate-950/97 dark:text-slate-100"
     >
-      <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-700 sm:hidden" />
+      <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
 
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2">
@@ -184,7 +184,7 @@ export function BusDetailsPanelV3({
               type="button"
               onClick={onBack}
               aria-label={t('backBtn')}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900 text-slate-100 hover:border-cyan-400/60"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-800 hover:border-cyan-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-cyan-400/60"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -198,9 +198,14 @@ export function BusDetailsPanelV3({
                 {vehicle.routeId}
               </span>
               <span
-                className="rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+                className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                  freshness === 'LIVE'
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : freshness === 'AGING'
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-slate-600 dark:text-slate-300'
+                }`}
                 style={{
-                  color: fStyle.color,
                   backgroundColor: `${fStyle.color}20`,
                   border: `1px ${fStyle.borderStyle} ${fStyle.color}`,
                 }}
@@ -208,14 +213,16 @@ export function BusDetailsPanelV3({
                 {statusText}
               </span>
               {dirBadge && (
-                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-200">
+                <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
                   {dirBadge}
                 </span>
               )}
             </div>
 
-            <h2 className="mt-1.5 truncate text-base font-semibold text-slate-50">{destLabel}</h2>
-            <p className="text-[11px] text-slate-300">
+            <h2 className="mt-1.5 truncate text-base font-semibold text-slate-900 dark:text-slate-50">
+              {destLabel}
+            </h2>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
               {tripMeta
                 ? `${tripMeta.origin} → ${tripMeta.destination}`
                 : t('directionUnavailable')}
@@ -228,35 +235,37 @@ export function BusDetailsPanelV3({
           type="button"
           onClick={onClose}
           aria-label={t('close')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-700/70 text-slate-200 hover:border-slate-500 hover:text-white"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-slate-700 hover:border-slate-500 hover:text-slate-950 dark:border-slate-700/70 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
-          <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-slate-300">
-            <Clock className="h-3 w-3 text-cyan-400" />
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+          <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-300">
+            <Clock className="h-3 w-3 text-cyan-600 dark:text-cyan-400" />
             {t('lastReport')}
           </div>
-          <div className="mt-0.5 font-semibold text-slate-100">{formatAge(ageSec)}</div>
-          <div className="font-mono text-[10px] text-slate-400">
+          <div className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
+            {formatAge(ageSec)}
+          </div>
+          <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
             {formatIstClock(vehicle.timestamp)} IST
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
-          <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-slate-300">
-            <Gauge className="h-3 w-3 text-cyan-400" />
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-900/70">
+          <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-300">
+            <Gauge className="h-3 w-3 text-cyan-600 dark:text-cyan-400" />
             {t('speedLabel')}
           </div>
-          <div className="mt-0.5 font-semibold text-amber-300">
+          <div className="mt-0.5 font-semibold text-amber-700 dark:text-amber-300">
             {vehicle.speedMps !== null
               ? `${(vehicle.speedMps * 3.6).toFixed(0)} km/h`
               : t('speedUnavailable')}
           </div>
-          <div className="text-[10px] text-slate-400">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
             {vehicle.speedMps !== null ? t('fromLiveGps') : t('notInLiveFeed')}
           </div>
         </div>
@@ -274,24 +283,28 @@ export function BusDetailsPanelV3({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-2 text-[11px]">
-        <span className="inline-flex items-center gap-1.5 text-slate-300">
-          <MapPin className="h-3.5 w-3.5 text-cyan-400" />
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] dark:border-slate-800/80 dark:bg-slate-900/50">
+        <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+          <MapPin className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
           {t('currentLocation')}
         </span>
-        <span className="truncate font-medium text-slate-100">{currentStopName}</span>
+        <span className="truncate font-medium text-slate-900 dark:text-slate-100">
+          {currentStopName}
+        </span>
       </div>
 
       <div className="mt-3.5">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-200">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
             {t('nextThreeStops')}
           </h3>
-          <span className="text-[10px] text-slate-400">{vehicle.vehicleLabel}</span>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+            {vehicle.vehicleLabel}
+          </span>
         </div>
 
         {nextStops.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3 text-center text-xs text-slate-300">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-300">
             {t('dataUnavailable')}
           </div>
         ) : (
@@ -299,34 +312,40 @@ export function BusDetailsPanelV3({
             {nextStops.map((stop, idx) => (
               <li
                 key={`${stop.stopId}-${idx}`}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900/70"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/15 text-[10px] font-bold text-cyan-300 ring-1 ring-cyan-400/30">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/15 text-[10px] font-bold text-cyan-700 ring-1 ring-cyan-500/30 dark:text-cyan-300 dark:ring-cyan-400/30">
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-slate-100">
+                    <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                       {stop.stopName}
                     </div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-slate-300">
+                    <div className="flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-300">
                       <span>{stop.arrivalTimeIst} IST</span>
                       <span
                         className={`rounded px-1 text-[9px] font-bold ${
                           stop.source === 'LIVE_TRIP_UPDATE'
-                            ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-amber-500/15 text-amber-300'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                         }`}
                       >
-                        {stop.source === 'LIVE_TRIP_UPDATE' ? t('statusLive') : t('statusSchedule')}
+                        {stop.source === 'LIVE_TRIP_UPDATE' ? t('liveEtaTag') : t('schedEtaTag')}
                       </span>
-                      {stop.delayLabel && <span className="text-slate-400">{stop.delayLabel}</span>}
+                      {stop.delayLabel && (
+                        <span className="text-slate-500 dark:text-slate-400">
+                          {stop.delayLabel}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
                 <span
                   className={`shrink-0 text-right text-xs font-bold ${
-                    stop.isArriving ? 'text-emerald-400' : 'text-cyan-300'
+                    stop.isArriving
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-cyan-700 dark:text-cyan-300'
                   }`}
                 >
                   {stop.isArriving ? t('arrivingAtStop') : stop.etaLabel}
@@ -341,7 +360,7 @@ export function BusDetailsPanelV3({
         <button
           type="button"
           onClick={() => onRideBus(vehicle)}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-cyan-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-cyan-600 px-3 py-2 text-xs font-semibold text-white hover:bg-cyan-500 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
         >
           <Navigation className="h-3.5 w-3.5" />
           {t('rideThisBus')}
@@ -349,7 +368,7 @@ export function BusDetailsPanelV3({
         <button
           type="button"
           onClick={() => onFocusBus(vehicle)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-400/50"
+          className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-800 hover:border-cyan-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-cyan-400/50"
         >
           <Crosshair className="h-3.5 w-3.5" />
           {t('centerOnMap')}

@@ -86,28 +86,30 @@ export function MetroFeederPanelV3({
   return (
     <section
       aria-label={t('homeMetroTitle')}
-      className="safe-bottom pointer-events-auto fixed inset-x-0 bottom-0 z-[35] flex max-h-[82vh] flex-col overflow-hidden rounded-t-3xl border-t border-slate-700/70 bg-slate-950/97 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-20 sm:max-h-none sm:w-[405px] sm:rounded-2xl sm:border"
+      className="safe-bottom pointer-events-auto fixed inset-x-0 bottom-0 z-[35] flex max-h-[82vh] flex-col overflow-hidden rounded-t-3xl border-t border-slate-200 bg-white/97 text-slate-900 shadow-2xl backdrop-blur-xl sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-20 sm:max-h-none sm:w-[405px] sm:rounded-2xl sm:border dark:border-slate-700/70 dark:bg-slate-950/97 dark:text-slate-100"
     >
-      <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-slate-700 sm:hidden" />
+      <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-700" />
 
-      <div className="flex items-start justify-between gap-2 border-b border-slate-800/80 px-3.5 py-3">
+      <div className="flex items-start justify-between gap-2 border-b border-slate-200 px-3.5 py-3 dark:border-slate-800/80">
         <div className="flex min-w-0 items-start gap-2">
           {canGoBack && onBack && (
             <button
               type="button"
               onClick={onBack}
               aria-label={t('backBtn')}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900 text-slate-100 hover:border-cyan-400/60"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-800 hover:border-cyan-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-cyan-400/60"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           )}
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-violet-300">
+            <div className="flex items-center gap-2 text-violet-700 dark:text-violet-300">
               <TrainFront className="h-4 w-4 shrink-0" />
-              <h2 className="truncate text-sm font-bold text-slate-50">{t('homeMetroTitle')}</h2>
+              <h2 className="truncate text-sm font-bold text-slate-900 dark:text-slate-50">
+                {t('homeMetroTitle')}
+              </h2>
             </div>
-            <p className="mt-0.5 text-[11px] text-slate-300">
+            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
               {stations.length} {t('stationsWord')} · 500 m feeder check
             </p>
           </div>
@@ -116,14 +118,14 @@ export function MetroFeederPanelV3({
           type="button"
           onClick={onClose}
           aria-label={t('close')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-700/70 text-slate-200 hover:border-slate-500 hover:text-white"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-slate-700 hover:border-slate-500 hover:text-slate-950 dark:border-slate-700/70 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
       {/* Station picker */}
-      <div className="space-y-2 border-b border-slate-800/70 p-3">
+      <div className="space-y-2 border-b border-slate-200 p-3 dark:border-slate-800/70">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
@@ -131,7 +133,7 @@ export function MetroFeederPanelV3({
             value={stationQuery}
             onChange={(e) => setStationQuery(e.target.value)}
             placeholder={t('pickStationPlaceholder')}
-            className="min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-slate-900 pl-9 pr-3 text-xs text-slate-100 placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-cyan-500 focus:outline-none dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-cyan-400"
           />
         </div>
 
@@ -139,7 +141,7 @@ export function MetroFeederPanelV3({
           aria-label="Select CMRL Metro station"
           value={selectedStation?.stop_id ?? ''}
           onChange={(e) => setSelectedId(e.target.value)}
-          className="min-h-[44px] w-full rounded-xl border border-slate-700/80 bg-slate-900 px-3 text-xs font-semibold text-slate-100 focus:border-cyan-400 focus:outline-none"
+          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-900 focus:border-cyan-500 focus:outline-none dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-cyan-400"
         >
           {filteredStations.map((st) => (
             <option key={st.stop_id} value={st.stop_id}>
@@ -160,12 +162,14 @@ export function MetroFeederPanelV3({
                   {line}
                 </span>
               ))}
-              {loading && <Loader2 className="ml-1 h-3.5 w-3.5 animate-spin text-cyan-400" />}
+              {loading && (
+                <Loader2 className="ml-1 h-3.5 w-3.5 animate-spin text-cyan-600 dark:text-cyan-400" />
+              )}
             </div>
             <button
               type="button"
               onClick={() => onSelectStationOnMap(selectedStation)}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 text-[10.5px] font-semibold text-cyan-300 hover:bg-cyan-500/20"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-cyan-600/35 bg-cyan-500/10 px-2.5 text-[10.5px] font-semibold text-cyan-800 hover:bg-cyan-500/20 dark:border-cyan-500/40 dark:text-cyan-300"
             >
               <MapIcon className="h-3 w-3" />
               {t('viewOnMap')}
@@ -174,13 +178,13 @@ export function MetroFeederPanelV3({
         )}
       </div>
 
-      <div className="border-b border-slate-800/70 bg-amber-500/5 px-4 py-1.5 text-[10px] text-amber-200">
+      <div className="border-b border-amber-500/25 bg-amber-500/10 px-4 py-1.5 text-[10px] text-amber-800 dark:border-slate-800/70 dark:bg-amber-500/5 dark:text-amber-200">
         {t('walkDisclaimer')}
       </div>
 
       <div className="flex-1 space-y-2 overflow-y-auto p-3">
         {!selectedStation || selectedStation.feeders.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-center text-xs text-slate-300">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-300">
             {t('noFeedersFound')}
           </div>
         ) : (
@@ -188,7 +192,6 @@ export function MetroFeederPanelV3({
             const stopEntry = stopsLoaded?.byId.get(stopId);
             const walkMin = estimateWalkMinutes(distM);
 
-            // Match live vehicles with a trip_update arrival at this feeder stop
             const approaching = nearbyVehicles
               .map((v) => {
                 const stu = v.nextStops.find(
@@ -208,16 +211,19 @@ export function MetroFeederPanelV3({
               .slice(0, 3);
 
             return (
-              <div key={stopId} className="rounded-2xl border border-slate-800 bg-slate-900/65 p-3">
+              <div
+                key={stopId}
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/65"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-slate-100">
+                    <div className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
                       {stopEntry?.name ?? stopId}
                     </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-300">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-300">
                       <span className="font-mono">{stopId}</span>
                       <span>·</span>
-                      <span className="inline-flex items-center gap-0.5 text-cyan-300">
+                      <span className="inline-flex items-center gap-0.5 text-cyan-700 dark:text-cyan-300">
                         <Footprints className="h-3 w-3" />
                         {Math.round(distM)} m approx. (~{walkMin}m)
                       </span>
@@ -226,7 +232,7 @@ export function MetroFeederPanelV3({
                 </div>
 
                 {approaching.length === 0 ? (
-                  <p className="mt-2 rounded-lg bg-slate-950/60 px-2.5 py-1.5 text-[10px] text-slate-300">
+                  <p className="mt-2 rounded-lg bg-white px-2.5 py-1.5 text-[10px] text-slate-600 dark:bg-slate-950/60 dark:text-slate-300">
                     {stopEntry && stopEntry.routes.length > 0
                       ? `${t('noApproachingEta')} ${stopEntry.routes.slice(0, 5).join(', ')}`
                       : t('noData')}
@@ -245,7 +251,7 @@ export function MetroFeederPanelV3({
                           key={`${stopId}-${v.vehicleId}`}
                           type="button"
                           onClick={() => onSelectBus(v)}
-                          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/75 px-2.5 py-1.5 text-left hover:border-cyan-500/40"
+                          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-left hover:border-cyan-500 dark:border-slate-800/80 dark:bg-slate-950/75 dark:hover:border-cyan-500/40"
                         >
                           <div className="flex items-center gap-1.5">
                             <span
@@ -254,16 +260,18 @@ export function MetroFeederPanelV3({
                             >
                               {v.routeId}
                             </span>
-                            <span className="text-[11px] font-semibold text-slate-100">
+                            <span className="text-[11px] font-semibold text-slate-900 dark:text-slate-100">
                               {eta.isArriving ? t('arrivingAtStop') : eta.label}
                             </span>
-                            <span className="text-[9.5px] text-emerald-300">{t('statusLive')}</span>
+                            <span className="text-[9.5px] text-emerald-700 dark:text-emerald-300">
+                              {t('liveEtaTag')}
+                            </span>
                           </div>
                           <span
                             className={`shrink-0 rounded-lg px-2 py-0.5 text-[10px] font-bold ring-1 ${
                               isCatch
-                                ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/40'
-                                : 'bg-rose-500/15 text-rose-300 ring-rose-500/40'
+                                ? 'bg-emerald-500/15 text-emerald-800 ring-emerald-500/40 dark:text-emerald-300'
+                                : 'bg-rose-500/15 text-rose-800 ring-rose-500/40 dark:text-rose-300'
                             }`}
                           >
                             {isCatch ? t('canCatch') : t('willMiss')}

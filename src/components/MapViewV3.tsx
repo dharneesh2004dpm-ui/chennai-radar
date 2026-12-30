@@ -3,6 +3,7 @@ import maplibregl, { type Map as MapLibreMap, type Popup } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { AlertTriangle, Loader2, LocateFixed } from 'lucide-react';
 import { useLanguage } from '../contexts/language';
+import type { ThemeMode } from '../contexts/theme';
 import { classifyFreshness } from '../lib/freshness';
 import { createAccuracyCircleGeoJson } from '../lib/geolocation';
 import {
@@ -18,6 +19,7 @@ import type { LiveVehicle, MetroStationV3, RouteChunkV3 } from '../types/transit
 import { createBusMarkerElement, updateBusMarkerVisuals, type BusMarkerHandle } from './BusMarker';
 
 const CARTO_DARK_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+const CARTO_LIGHT_STYLE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
 const GUINDY_CENTER: [number, number] = [80.21308, 13.00927];
 const ANIMATION_DURATION_MS = 18_000;
 const BADGE_MIN_ZOOM = 13;
@@ -30,6 +32,7 @@ export interface MapFocusTarget {
 }
 
 interface MapViewV3Props {
+  theme: ThemeMode;
   metroStations: MetroStationV3[];
   stopsLoaded: StopsIndexLoaded | null;
   vehicles: LiveVehicle[];
@@ -66,6 +69,7 @@ interface AnimatedBusEntry {
 }
 
 export function MapViewV3({
+  theme,
   metroStations,
   stopsLoaded,
   vehicles,
@@ -93,6 +97,8 @@ export function MapViewV3({
   const busesRef = useRef<Map<string, AnimatedBusEntry>>(new Map());
   const selectedBusIdRef = useRef<string | null>(selectedBusId);
   const rideBusIdRef = useRef<string | null>(rideBusId);
+  const themeRef = useRef<ThemeMode>(theme);
+  const loadedStyleThemeRef = useRef<ThemeMode>(theme);
   const preRideCameraRef = useRef<{
     center: [number, number];
     zoom: number;
@@ -105,19 +111,22 @@ export function MapViewV3({
   const onSelectMetroRef = useRef(onSelectMetroStation);
   const onBoundsChangeRef = useRef(onBoundsChange);
   const nowSecRef = useRef(nowSec);
+  const showQaRef = useRef(showQaOverlay);
   const rafRef = useRef<number | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [styleError, setStyleError] = useState(false);
+  const [styleEpoch, setStyleEpoch] = useState(0);
 
   selectedBusIdRef.current = selectedBusId;
   rideBusIdRef.current = rideBusId;
+  themeRef.current = theme;
+  showQaRef.current = showQaOverlay;
   onSelectBusRef.current = onSelectBus;
   onSelectStopRef.current = onSelectStop;
   onSelectMetroRef.current = onSelectMetroStation;
   onBoundsChangeRef.current = onBoundsChange;
   nowSecRef.current = nowSec;
 
-  // Build polyline indices only for the currently loaded route chunk (~4 KB gz!)
   const polylineByShapeId = useMemo(() => {
     const lookup = new Map<string, PolylineIndex>();
     if (!activeRouteChunk) return lookup;
@@ -137,11 +146,7 @@ export function MapViewV3({
     for (const [sid, coords] of Object.entries(activeRouteChunk.shapes)) {
       features.push({
         type: 'Feature',
-        properties: {
-          shape_id: sid,
-          is_canonical: canonicalSet.has(sid),
-          color,
-        },
+        properties: { shape_id: sid, is_canonical: canonicalSet.has(sid), color },
         geometry: { type: 'LineString', coordinates: coords },
       });
     }
@@ -211,14 +216,28 @@ export function MapViewV3({
     };
   }, [metroStations]);
 
+  const activeRouteDataRef = useRef(activeRouteGeoJson);
+  const activeStopsDataRef = useRef(activeRouteStopsGeoJson);
+  const activeGapsDataRef = useRef(activeGapsGeoJson);
+  const allStopsDataRef = useRef(allStopsGeoJson);
+  const metroDataRef = useRef(metroGeoJson);
+  activeRouteDataRef.current = activeRouteGeoJson;
+  activeStopsDataRef.current = activeRouteStopsGeoJson;
+  activeGapsDataRef.current = activeGapsGeoJson;
+  allStopsDataRef.current = allStopsGeoJson;
+  metroDataRef.current = metroGeoJson;
+
   // Initialize MapLibre once
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
+    const initialStyle = themeRef.current === 'light' ? CARTO_LIGHT_STYLE : CARTO_DARK_STYLE;
+    loadedStyleThemeRef.current = themeRef.current;
+
     const map = new maplibregl.Map({
       container: el,
-      style: CARTO_DARK_STYLE,
+      style: initialStyle,
       center: GUINDY_CENTER,
       zoom: 12.6,
       minZoom: 10,
@@ -251,17 +270,9 @@ export function MapViewV3({
       onBoundsChangeRef.current([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
     };
 
-    syncCompactBadges();
-    map.on('zoom', syncCompactBadges);
-    map.on('moveend', emitBounds);
-
-    const onMapError = (e: maplibregl.ErrorEvent): void => {
-      if (e.error && e.error.message.toLowerCase().includes('style')) setStyleError(true);
-    };
-    map.on('error', onMapError);
-
-    map.on('load', () => {
-      if (map.getSource('protomaps')) {
+    const installCustomLayers = (): void => {
+      const isLight = themeRef.current === 'light';
+      if (map.getSource('protomaps') && !map.getLayer('buildings-3d')) {
         const beforeLayer = map.getLayer('waterway_label') ? 'waterway_label' : undefined;
         map.addLayer(
           {
@@ -271,213 +282,229 @@ export function MapViewV3({
             'source-layer': 'buildings',
             filter: ['>=', ['coalesce', ['get', 'layer'], 0], 0],
             minzoom: 13.5,
-            layout: { visibility: 'none' },
+            layout: { visibility: rideBusIdRef.current ? 'visible' : 'none' },
             paint: {
-              'fill-extrusion-color': '#1e293b',
+              'fill-extrusion-color': isLight ? '#cbd5e1' : '#1e293b',
               'fill-extrusion-height': ['coalesce', ['to-number', ['get', 'height']], 14],
               'fill-extrusion-base': ['coalesce', ['to-number', ['get', 'min_height']], 0],
-              'fill-extrusion-opacity': 0.72,
+              'fill-extrusion-opacity': isLight ? 0.65 : 0.72,
             },
           },
           beforeLayer,
         );
       }
 
-      // Active selected route geometry
-      map.addSource('active-route', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-      map.addLayer({
-        id: 'active-route-variant',
-        type: 'line',
-        source: 'active-route',
-        filter: ['==', ['get', 'is_canonical'], false],
-        layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-color': ['get', 'color'],
-          'line-width': 2.2,
-          'line-opacity': 0.45,
-          'line-dasharray': [2, 2],
-        },
-      });
-      map.addLayer({
-        id: 'active-route-glow',
-        type: 'line',
-        source: 'active-route',
-        filter: ['==', ['get', 'is_canonical'], true],
-        layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': ['get', 'color'], 'line-width': 9, 'line-opacity': 0.22 },
-      });
-      map.addLayer({
-        id: 'active-route-main',
-        type: 'line',
-        source: 'active-route',
-        filter: ['==', ['get', 'is_canonical'], true],
-        layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': ['get', 'color'], 'line-width': 3.6, 'line-opacity': 0.95 },
-      });
+      if (!map.getSource('active-route')) {
+        map.addSource('active-route', { type: 'geojson', data: activeRouteDataRef.current });
+        map.addLayer({
+          id: 'active-route-variant',
+          type: 'line',
+          source: 'active-route',
+          filter: ['==', ['get', 'is_canonical'], false],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 2.2,
+            'line-opacity': 0.5,
+            'line-dasharray': [2, 2],
+          },
+        });
+        map.addLayer({
+          id: 'active-route-glow',
+          type: 'line',
+          source: 'active-route',
+          filter: ['==', ['get', 'is_canonical'], true],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 9,
+            'line-opacity': isLight ? 0.25 : 0.22,
+          },
+        });
+        map.addLayer({
+          id: 'active-route-main',
+          type: 'line',
+          source: 'active-route',
+          filter: ['==', ['get', 'is_canonical'], true],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': ['get', 'color'], 'line-width': 3.6, 'line-opacity': 0.95 },
+        });
+      }
 
-      // QA >1,000 m gaps layer
-      map.addSource('qa-gaps', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-      map.addLayer({
-        id: 'qa-gaps-line',
-        type: 'line',
-        source: 'qa-gaps',
-        layout: { visibility: 'none', 'line-cap': 'round' },
-        paint: {
-          'line-color': '#f43f5e',
-          'line-width': 5,
-          'line-dasharray': [2, 1.5],
-          'line-opacity': 0.95,
-        },
-      });
-      map.on('click', 'qa-gaps-line', (e) => {
-        const feat = e.features?.[0];
-        if (!feat) return;
-        const div = document.createElement('div');
-        div.className = 'text-xs font-semibold text-rose-300';
-        div.textContent = String(feat.properties?.label ?? 'Flagged gap >1,000 m');
-        popup.setLngLat(e.lngLat).setDOMContent(div).addTo(map);
-        ensurePopupBelowHeader([e.lngLat.lng, e.lngLat.lat]);
-      });
+      if (!map.getSource('qa-gaps')) {
+        map.addSource('qa-gaps', { type: 'geojson', data: activeGapsDataRef.current });
+        map.addLayer({
+          id: 'qa-gaps-line',
+          type: 'line',
+          source: 'qa-gaps',
+          layout: {
+            visibility: showQaRef.current ? 'visible' : 'none',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': '#f43f5e',
+            'line-width': 5,
+            'line-dasharray': [2, 1.5],
+            'line-opacity': 0.95,
+          },
+        });
+      }
 
-      // True-scale user GPS accuracy halo
-      map.addSource('user-accuracy-halo', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-      map.addLayer({
-        id: 'user-accuracy-fill',
-        type: 'fill',
-        source: 'user-accuracy-halo',
-        paint: { 'fill-color': '#38bdf8', 'fill-opacity': 0.14 },
-      });
-      map.addLayer({
-        id: 'user-accuracy-ring',
-        type: 'line',
-        source: 'user-accuracy-halo',
-        paint: { 'line-color': '#38bdf8', 'line-width': 1.5, 'line-opacity': 0.5 },
-      });
+      if (!map.getSource('user-accuracy-halo')) {
+        map.addSource('user-accuracy-halo', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        map.addLayer({
+          id: 'user-accuracy-fill',
+          type: 'fill',
+          source: 'user-accuracy-halo',
+          paint: { 'fill-color': '#0284c7', 'fill-opacity': isLight ? 0.16 : 0.14 },
+        });
+        map.addLayer({
+          id: 'user-accuracy-ring',
+          type: 'line',
+          source: 'user-accuracy-halo',
+          paint: { 'line-color': '#0284c7', 'line-width': 1.5, 'line-opacity': 0.55 },
+        });
+      }
 
-      // Clickable MTC stops shown when zoomed in (>= 14.5)
-      map.addSource('all-mtc-stops', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-      map.addLayer({
-        id: 'all-mtc-stops-dot',
-        type: 'circle',
-        source: 'all-mtc-stops',
-        minzoom: 14.5,
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 14.5, 4, 17, 6.5],
-          'circle-color': '#94a3b8',
-          'circle-stroke-width': 1.5,
-          'circle-stroke-color': '#020617',
-          'circle-opacity': 0.85,
-        },
-      });
-      map.on('click', 'all-mtc-stops-dot', (e) => {
-        const feat = e.features?.[0];
-        const sid = String(feat?.properties?.stop_id ?? '');
-        if (sid) onSelectStopRef.current(sid);
-      });
-      map.on('mouseenter', 'all-mtc-stops-dot', () => {
-        map.getCanvas().style.cursor = 'pointer';
-      });
-      map.on('mouseleave', 'all-mtc-stops-dot', () => {
-        map.getCanvas().style.cursor = '';
-      });
+      if (!map.getSource('all-mtc-stops')) {
+        map.addSource('all-mtc-stops', { type: 'geojson', data: allStopsDataRef.current });
+        map.addLayer({
+          id: 'all-mtc-stops-dot',
+          type: 'circle',
+          source: 'all-mtc-stops',
+          minzoom: 14.5,
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 14.5, 4, 17, 6.5],
+            'circle-color': isLight ? '#475569' : '#94a3b8',
+            'circle-stroke-width': 1.5,
+            'circle-stroke-color': isLight ? '#ffffff' : '#020617',
+            'circle-opacity': 0.85,
+          },
+        });
+      }
 
-      // Active route clickable stop dots (visible at any zoom when route selected)
-      map.addSource('active-route-stops', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-      map.addLayer({
-        id: 'active-route-stops-dot',
-        type: 'circle',
-        source: 'active-route-stops',
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 4, 15, 6.5],
-          'circle-color': '#0f172a',
-          'circle-stroke-width': 2,
-          'circle-stroke-color': ['get', 'color'],
-        },
-      });
-      map.on('click', 'active-route-stops-dot', (e) => {
-        const feat = e.features?.[0];
-        const sid = String(feat?.properties?.stop_id ?? '');
-        if (sid) onSelectStopRef.current(sid);
-      });
-      map.on('mouseenter', 'active-route-stops-dot', () => {
-        map.getCanvas().style.cursor = 'pointer';
-      });
-      map.on('mouseleave', 'active-route-stops-dot', () => {
-        map.getCanvas().style.cursor = '';
-      });
+      if (!map.getSource('active-route-stops')) {
+        map.addSource('active-route-stops', { type: 'geojson', data: activeStopsDataRef.current });
+        map.addLayer({
+          id: 'active-route-stops-dot',
+          type: 'circle',
+          source: 'active-route-stops',
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 4, 15, 6.5],
+            'circle-color': isLight ? '#ffffff' : '#0f172a',
+            'circle-stroke-width': 2,
+            'circle-stroke-color': ['get', 'color'],
+          },
+        });
+      }
 
-      // ALL 41 CMRL / MRTS Metro stations (rendered as crisp vector circle + label layer!)
-      map.addSource('metro-stations', { type: 'geojson', data: metroGeoJson });
-      map.addLayer({
-        id: 'metro-stations-dot',
-        type: 'circle',
-        source: 'metro-stations',
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4.5, 14, 7],
-          'circle-color': ['get', 'color'],
-          'circle-stroke-width': 2,
-          'circle-stroke-color': '#020617',
-        },
-      });
-      map.on('click', 'metro-stations-dot', (e) => {
-        const feat = e.features?.[0];
-        if (!feat) return;
-        const sid = String(feat.properties?.stop_id ?? '');
-        if (sid) onSelectMetroRef.current(sid);
-      });
-      map.on('mouseenter', 'metro-stations-dot', () => {
-        map.getCanvas().style.cursor = 'pointer';
-      });
-      map.on('mouseleave', 'metro-stations-dot', () => {
-        map.getCanvas().style.cursor = '';
-      });
+      if (!map.getSource('metro-stations')) {
+        map.addSource('metro-stations', { type: 'geojson', data: metroDataRef.current });
+        map.addLayer({
+          id: 'metro-stations-dot',
+          type: 'circle',
+          source: 'metro-stations',
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4.5, 14, 7],
+            'circle-color': ['get', 'color'],
+            'circle-stroke-width': 2,
+            'circle-stroke-color': isLight ? '#ffffff' : '#020617',
+          },
+        });
+      }
 
-      // Upcoming stops highlight for 3D Ride This Bus mode
-      map.addSource('ride-upcoming-stops', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
-      });
-      map.addLayer({
-        id: 'ride-upcoming-stops-dot',
-        type: 'circle',
-        source: 'ride-upcoming-stops',
-        paint: {
-          'circle-radius': 7,
-          'circle-color': '#22d3ee',
-          'circle-stroke-width': 2.5,
-          'circle-stroke-color': '#020617',
-        },
-      });
+      if (!map.getSource('ride-upcoming-stops')) {
+        map.addSource('ride-upcoming-stops', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        map.addLayer({
+          id: 'ride-upcoming-stops-dot',
+          type: 'circle',
+          source: 'ride-upcoming-stops',
+          paint: {
+            'circle-radius': 7,
+            'circle-color': '#06b6d4',
+            'circle-stroke-width': 2.5,
+            'circle-stroke-color': isLight ? '#ffffff' : '#020617',
+          },
+        });
+      }
+    };
 
+    syncCompactBadges();
+    map.on('zoom', syncCompactBadges);
+    map.on('moveend', emitBounds);
+
+    const onMapError = (e: maplibregl.ErrorEvent): void => {
+      if (e.error && e.error.message.toLowerCase().includes('style')) setStyleError(true);
+    };
+    map.on('error', onMapError);
+
+    // Layer click/hover handlers survive style changes in MapLibre v5
+    map.on('click', 'qa-gaps-line', (e) => {
+      const feat = e.features?.[0];
+      if (!feat) return;
+      const div = document.createElement('div');
+      div.className = 'text-xs font-semibold text-rose-500';
+      div.textContent = String(feat.properties?.label ?? 'Flagged gap >1,000 m');
+      popup.setLngLat(e.lngLat).setDOMContent(div).addTo(map);
+      ensurePopupBelowHeader([e.lngLat.lng, e.lngLat.lat]);
+    });
+    map.on('click', 'all-mtc-stops-dot', (e) => {
+      const sid = String(e.features?.[0]?.properties?.stop_id ?? '');
+      if (sid) onSelectStopRef.current(sid);
+    });
+    map.on('mouseenter', 'all-mtc-stops-dot', () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'all-mtc-stops-dot', () => {
+      map.getCanvas().style.cursor = '';
+    });
+    map.on('click', 'active-route-stops-dot', (e) => {
+      const sid = String(e.features?.[0]?.properties?.stop_id ?? '');
+      if (sid) onSelectStopRef.current(sid);
+    });
+    map.on('mouseenter', 'active-route-stops-dot', () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'active-route-stops-dot', () => {
+      map.getCanvas().style.cursor = '';
+    });
+    map.on('click', 'metro-stations-dot', (e) => {
+      const sid = String(e.features?.[0]?.properties?.stop_id ?? '');
+      if (sid) onSelectMetroRef.current(sid);
+    });
+    map.on('mouseenter', 'metro-stations-dot', () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'metro-stations-dot', () => {
+      map.getCanvas().style.cursor = '';
+    });
+
+    map.on('style.load', () => {
+      installCustomLayers();
+      setStyleEpoch((n) => n + 1);
+    });
+
+    map.on('load', () => {
+      installCustomLayers();
       emitBounds();
       setMapReady(true);
     });
 
-    // Featured Guindy Metro (கிண்டி) pin stacked above bus markers
     const guindy = metroStations.find((s) => s.stop_id === 'guindy');
     let guindyMarker: maplibregl.Marker | null = null;
     if (guindy) {
       const metroEl = document.createElement('button');
       metroEl.type = 'button';
       metroEl.className =
-        'metro-guindy-pin flex items-center gap-1.5 rounded-full border border-cyan-300/90 bg-slate-950/95 px-2.5 py-1 text-[10.5px] font-bold text-cyan-200 shadow-xl backdrop-blur-md cursor-pointer';
+        'metro-guindy-pin flex items-center gap-1.5 rounded-full border border-cyan-500/80 bg-white/95 px-2.5 py-1 text-[10.5px] font-bold text-cyan-800 shadow-xl backdrop-blur-md cursor-pointer dark:border-cyan-300/90 dark:bg-slate-950/95 dark:text-cyan-200';
       const dot = document.createElement('span');
-      dot.className = 'inline-block h-2 w-2 rounded-full bg-cyan-400';
+      dot.className = 'inline-block h-2 w-2 rounded-full bg-cyan-500 dark:bg-cyan-400';
       const label = document.createElement('span');
       label.textContent = guindy.name_ta
         ? `M · ${guindy.name} (${guindy.name_ta})`
@@ -511,7 +538,16 @@ export function MapViewV3({
     };
   }, [metroStations, metroGeoJson]);
 
-  // Update active route lines, route stop dots & QA gap layer whenever loaded route chunk changes
+  // Switch Carto Dark Matter <-> Carto Positron smoothly while preserving map state
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || loadedStyleThemeRef.current === theme) return;
+    loadedStyleThemeRef.current = theme;
+    setStyleError(false);
+    map.setStyle(theme === 'light' ? CARTO_LIGHT_STYLE : CARTO_DARK_STYLE);
+  }, [mapReady, theme]);
+
+  // Update active route lines, route stop dots & QA gap layer
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -521,24 +557,21 @@ export function MapViewV3({
     if (rsSrc) rsSrc.setData(activeRouteStopsGeoJson);
     const gSrc = map.getSource('qa-gaps') as maplibregl.GeoJSONSource | undefined;
     if (gSrc) gSrc.setData(activeGapsGeoJson);
-  }, [mapReady, activeRouteGeoJson, activeRouteStopsGeoJson, activeGapsGeoJson]);
+  }, [mapReady, styleEpoch, activeRouteGeoJson, activeRouteStopsGeoJson, activeGapsGeoJson]);
 
-  // Populate clickable city stops layer lazily once stops_index.json loads
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
     const sSrc = map.getSource('all-mtc-stops') as maplibregl.GeoJSONSource | undefined;
     if (sSrc) sSrc.setData(allStopsGeoJson);
-  }, [mapReady, allStopsGeoJson]);
+  }, [mapReady, styleEpoch, allStopsGeoJson]);
 
-  // Toggle QA >1,000 m gaps layer
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !map.getLayer('qa-gaps-line')) return;
     map.setLayoutProperty('qa-gaps-line', 'visibility', showQaOverlay ? 'visible' : 'none');
-  }, [mapReady, showQaOverlay]);
+  }, [mapReady, styleEpoch, showQaOverlay]);
 
-  // Smooth pan when parent requests focus
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !focusTarget) return;
@@ -549,7 +582,6 @@ export function MapViewV3({
     });
   }, [mapReady, focusTarget]);
 
-  // Pulsing blue "You are here" GPS dot + true-scale accuracy halo
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -581,9 +613,8 @@ export function MapViewV3({
     } else {
       userMarkerRef.current.setLngLat([userLocation.lon, userLocation.lat]);
     }
-  }, [mapReady, userLocation, userAccuracyM]);
+  }, [mapReady, styleEpoch, userLocation, userAccuracyM]);
 
-  // Enter / exit 3D Ride This Bus follow mode
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -636,7 +667,6 @@ export function MapViewV3({
     }
   }, [mapReady, rideBusId]);
 
-  // Highlight next 3 upcoming stops in Ride Mode
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -662,9 +692,8 @@ export function MapViewV3({
       });
     }
     src.setData({ type: 'FeatureCollection', features });
-  }, [mapReady, rideBusId, vehicles, stopsLoaded]);
+  }, [mapReady, styleEpoch, rideBusId, vehicles, stopsLoaded]);
 
-  // Sync live markers (capped by backend bbox/route filter for 60 FPS mobile)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -749,7 +778,6 @@ export function MapViewV3({
     }
   }, [nowSec, selectedBusId]);
 
-  // 60 FPS requestAnimationFrame animation + 3D Ride chase camera
   useEffect(() => {
     if (!mapReady) return;
     const tick = (frameMs: number): void => {
@@ -814,29 +842,29 @@ export function MapViewV3({
           title={t('locateMeLabel')}
           className={`pointer-events-auto fixed bottom-[162px] right-[10px] z-[24] flex h-11 w-11 items-center justify-center rounded-xl border shadow-xl backdrop-blur-md transition disabled:opacity-65 ${
             geoErrorActive
-              ? 'border-amber-400/70 bg-slate-950/92 text-amber-300'
+              ? 'border-amber-500/70 bg-white/95 text-amber-700 dark:border-amber-400/70 dark:bg-slate-950/92 dark:text-amber-300'
               : userLocation
-                ? 'border-sky-400/80 bg-sky-500/20 text-sky-300 hover:bg-sky-500/30'
-                : 'border-slate-700/80 bg-slate-950/92 text-slate-100 hover:border-cyan-400/60 hover:text-cyan-300'
+                ? 'border-sky-500/80 bg-sky-500/15 text-sky-700 hover:bg-sky-500/25 dark:border-sky-400/80 dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30'
+                : 'border-slate-300 bg-white/95 text-slate-800 hover:border-cyan-500 hover:text-cyan-700 dark:border-slate-700/80 dark:bg-slate-950/92 dark:text-slate-100 dark:hover:border-cyan-400/60 dark:hover:text-cyan-300'
           }`}
         >
           {locatingUser ? (
-            <Loader2 className="h-5 w-5 animate-spin text-sky-300" />
+            <Loader2 className="h-5 w-5 animate-spin text-sky-500 dark:text-sky-300" />
           ) : (
             <LocateFixed className="h-5 w-5" />
           )}
         </button>
       )}
       {styleError && (
-        <div className="pointer-events-auto fixed left-1/2 top-24 z-30 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-amber-500/40 bg-slate-950/92 px-3.5 py-2 text-xs text-amber-200 shadow-xl">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+        <div className="pointer-events-auto fixed left-1/2 top-24 z-30 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-amber-500/40 bg-white/95 px-3.5 py-2 text-xs text-amber-800 shadow-xl dark:bg-slate-950/92 dark:text-amber-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
           <span>{t('styleLoadError')}</span>
         </div>
       )}
       {showQaOverlay && (
-        <div className="pointer-events-auto fixed bottom-[216px] right-2.5 z-20 w-60 rounded-2xl border border-rose-500/40 bg-slate-950/92 p-3 text-[10.5px] text-slate-200 shadow-2xl backdrop-blur-md sm:bottom-4 sm:right-14 sm:w-64">
-          <div className="font-bold text-rose-300">{t('qaOverlayTitle')}</div>
-          <p className="mt-1 text-slate-300">
+        <div className="pointer-events-auto fixed bottom-[216px] right-2.5 z-20 w-60 rounded-2xl border border-rose-500/40 bg-white/95 p-3 text-[10.5px] text-slate-700 shadow-2xl backdrop-blur-md sm:bottom-4 sm:right-14 sm:w-64 dark:bg-slate-950/92 dark:text-slate-200">
+          <div className="font-bold text-rose-600 dark:text-rose-300">{t('qaOverlayTitle')}</div>
+          <p className="mt-1">
             {activeRouteChunk
               ? `Route ${activeRouteChunk.id}: ${Object.keys(activeRouteChunk.gaps).length} shape(s) with segments >1,000 m`
               : 'Select any route to highlight >1,000 m shape gaps (753 shapes flagged citywide).'}

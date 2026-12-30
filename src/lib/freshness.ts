@@ -73,6 +73,40 @@ export function formatIstClock(epochSec: number | null | undefined): string {
   }
 }
 
+export interface FreshnessCounts {
+  total: number;
+  live: number;
+  aging: number;
+  stale: number;
+  unknown: number;
+}
+
+/**
+ * Single source of truth for vehicle GPS freshness counts across Header,
+ * FeedHealthPill, StopOrRouteCard, and GoSomewhere.
+ * Never lumps AGING (120-300s) into LIVE (<120s).
+ */
+export function summarizeVehicleFreshness(
+  vehicles: ReadonlyArray<{ timestamp: number | null | undefined }>,
+  nowSec: number,
+): FreshnessCounts {
+  const counts: FreshnessCounts = {
+    total: vehicles.length,
+    live: 0,
+    aging: 0,
+    stale: 0,
+    unknown: 0,
+  };
+  for (const v of vehicles) {
+    const status = classifyFreshness(v.timestamp, nowSec);
+    if (status === 'LIVE') counts.live += 1;
+    else if (status === 'AGING') counts.aging += 1;
+    else if (status === 'STALE') counts.stale += 1;
+    else counts.unknown += 1;
+  }
+  return counts;
+}
+
 export function getFreshnessStyle(status: FreshnessStatus): {
   color: string;
   opacity: number;

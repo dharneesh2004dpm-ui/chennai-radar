@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   html,
@@ -9,8 +10,8 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: #070d1a;
-    color: #f1f5f9;
+    background-color: #f1f5f9;
+    color: #0f172a;
     font-family:
       'Inter',
       system-ui,
@@ -19,39 +20,69 @@
       'Segoe UI',
       sans-serif;
   }
+
+  html.dark,
+  html.dark body,
+  html.dark #root {
+    background-color: #070d1a;
+    color: #f1f5f9;
+  }
 }
 
-/* Custom MapLibre dark chrome tweaks */
+/* Custom MapLibre chrome tweaks (Day + Dark themes) */
 .maplibregl-ctrl-group {
-  background: rgba(11, 18, 34, 0.88) !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
   backdrop-filter: blur(12px);
   border-radius: 12px !important;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
 }
 
 .maplibregl-ctrl-group button {
-  border-color: rgba(148, 163, 184, 0.14) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
 .maplibregl-ctrl-group button:hover {
-  background-color: rgba(34, 211, 238, 0.14) !important;
-}
-
-.maplibregl-ctrl-icon {
-  filter: invert(0.92) hue-rotate(180deg);
+  background-color: rgba(8, 145, 178, 0.12) !important;
 }
 
 .maplibregl-ctrl-attrib {
-  background: rgba(7, 13, 26, 0.72) !important;
-  color: rgba(148, 163, 184, 0.85) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: rgba(51, 65, 85, 0.92) !important;
   font-size: 10px !important;
   backdrop-filter: blur(6px);
   border-radius: 6px 0 0 0 !important;
 }
 
 .maplibregl-ctrl-attrib a {
+  color: #0369a1 !important;
+}
+
+html.dark .maplibregl-ctrl-group {
+  background: rgba(11, 18, 34, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark .maplibregl-ctrl-group button {
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+html.dark .maplibregl-ctrl-group button:hover {
+  background-color: rgba(34, 211, 238, 0.14) !important;
+}
+
+html.dark .maplibregl-ctrl-icon {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+html.dark .maplibregl-ctrl-attrib {
+  background: rgba(7, 13, 26, 0.72) !important;
+  color: rgba(148, 163, 184, 0.85) !important;
+}
+
+html.dark .maplibregl-ctrl-attrib a {
   color: rgba(56, 189, 248, 0.9) !important;
 }
 
@@ -60,29 +91,49 @@
 }
 
 .maplibregl-popup-content {
-  background: rgba(11, 18, 34, 0.94) !important;
-  color: #f1f5f9 !important;
-  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  background: rgba(255, 255, 255, 0.97) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
   border-radius: 12px !important;
   padding: 10px 12px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18) !important;
   backdrop-filter: blur(14px);
 }
 
 .maplibregl-popup-tip {
-  border-top-color: rgba(11, 18, 34, 0.94) !important;
-  border-bottom-color: rgba(11, 18, 34, 0.94) !important;
+  border-top-color: rgba(255, 255, 255, 0.97) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.97) !important;
 }
 
 .maplibregl-popup-close-button {
-  color: #94a3b8 !important;
+  color: #475569 !important;
   font-size: 16px !important;
   padding: 2px 6px !important;
 }
 
 .maplibregl-popup-close-button:hover {
-  color: #f8fafc !important;
+  color: #0f172a !important;
   background: transparent !important;
+}
+
+html.dark .maplibregl-popup-content {
+  background: rgba(11, 18, 34, 0.94) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark .maplibregl-popup-tip {
+  border-top-color: rgba(11, 18, 34, 0.94) !important;
+  border-bottom-color: rgba(11, 18, 34, 0.94) !important;
+}
+
+html.dark .maplibregl-popup-close-button {
+  color: #94a3b8 !important;
+}
+
+html.dark .maplibregl-popup-close-button:hover {
+  color: #f8fafc !important;
 }
 
 /* Live bus pulse animation */
@@ -136,6 +187,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+}
+
+html.dark .bus-marker-disc {
   background: #0f172a;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
 }
@@ -148,10 +204,16 @@
   font-weight: 700;
   line-height: 12px;
   letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  white-space: nowrap;
+}
+
+html.dark .bus-marker-badge {
   background: rgba(7, 13, 26, 0.92);
   color: #f8fafc;
   border: 1px solid rgba(148, 163, 184, 0.35);
-  white-space: nowrap;
 }
 
 /* Hide route badge pills & shrink disc subtly when zoomed out (zoom < 13) */

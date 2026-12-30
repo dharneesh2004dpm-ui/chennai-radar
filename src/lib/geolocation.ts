@@ -1,7 +1,7 @@
 import { formatEtaLabel } from './eta';
 import { classifyFreshness } from './freshness';
 import { haversineMeters, type LonLat } from './geo';
-import type { LiveVehicle, StopIndexEntry } from '../types/transit';
+import type { FreshnessStatus, LiveVehicle, StopIndexEntry } from '../types/transit';
 
 export type GeoErrorKind = 'unsupported' | 'denied' | 'timeout' | 'unavailable';
 
@@ -109,7 +109,10 @@ export interface ApproachingBusSummary {
   etaMin: number | null;
   etaLabel: string;
   isArriving: boolean;
-  source: 'LIVE' | 'SCHED';
+  /** Vehicle GPS freshness based strictly on timestamp (<120s LIVE, 120-300s AGING, >300s STALE). */
+  freshness: FreshnessStatus;
+  /** Whether the countdown comes from a live GTFS-RT trip_update arrival epoch vs schedule. */
+  etaSource: 'LIVE_TU' | 'SCHED';
   arrivalEpoch: number;
 }
 
@@ -141,7 +144,8 @@ export function findApproachingBusesForStop(
       etaMin: eta.etaMin,
       etaLabel: eta.label,
       isArriving: eta.isArriving,
-      source: freshness === 'LIVE' || freshness === 'AGING' ? 'LIVE' : 'SCHED',
+      freshness,
+      etaSource: 'LIVE_TU',
       arrivalEpoch: stu.arrivalEpoch,
     });
   }
