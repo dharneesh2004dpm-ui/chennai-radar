@@ -1,0 +1,3119 @@
+{
+  "primary_source": {
+    "file": "metro-india-metro.zip",
+    "feed_info": {
+      "feed_publisher_name": "India Metro (reclaim.city)",
+      "feed_publisher_url": "https://metro.reclaim.city/",
+      "feed_lang": "en",
+      "feed_start_date": "20261207",
+      "feed_end_date": "20271207",
+      "feed_version": "2026-12-07-5276f57",
+      "feed_contact_url": "https://github.com/reclaimchennai/India_GTFS/issues"
+    },
+    "licence": "ODbL (stations and track from OpenStreetMap)"
+  },
+  "station": {
+    "stop_id": "guindy",
+    "platform_stop_id": "guindy:blue",
+    "name": "Guindy",
+    "name_ta": "கிண்டி",
+    "lat": 13.00927,
+    "lon": 80.21308,
+    "line_id": "blue",
+    "line_name": "Blue Line",
+    "entrances": [
+      {
+        "stop_id": "ENT_113_1",
+        "name": "Guindy entrance",
+        "lat": 13.009369,
+        "lon": 80.213439
+      },
+      {
+        "stop_id": "ENT_113_2",
+        "name": "Guindy entrance",
+        "lat": 13.008879,
+        "lon": 80.212766
+      }
+    ]
+  },
+  "calendar": [
+    {
+      "service_id": "MS",
+      "monday": "1",
+      "tuesday": "1",
+      "wednesday": "1",
+      "thursday": "1",
+      "friday": "1",
+      "saturday": "1",
+      "sunday": "0",
+      "start_date": "20261207",
+      "end_date": "20271207"
+    },
+    {
+      "service_id": "SU",
+      "monday": "0",
+      "tuesday": "0",
+      "wednesday": "0",
+      "thursday": "0",
+      "friday": "0",
+      "saturday": "0",
+      "sunday": "1",
+      "start_date": "20261207",
+      "end_date": "20271207"
+    },
+    {
+      "service_id": "MF",
+      "monday": "1",
+      "tuesday": "1",
+      "wednesday": "1",
+      "thursday": "1",
+      "friday": "1",
+      "saturday": "0",
+      "sunday": "0",
+      "start_date": "20261207",
+      "end_date": "20271207"
+    },
+    {
+      "service_id": "SA",
+      "monday": "0",
+      "tuesday": "0",
+      "wednesday": "0",
+      "thursday": "0",
+      "friday": "0",
+      "saturday": "1",
+      "sunday": "0",
+      "start_date": "20261207",
+      "end_date": "20271207"
+    },
+    {
+      "service_id": "D1111111",
+      "monday": "1",
+      "tuesday": "1",
+      "wednesday": "1",
+      "thursday": "1",
+      "friday": "1",
+      "saturday": "1",
+      "sunday": "1",
+      "start_date": "20261207",
+      "end_date": "20271207"
+    }
+  ],
+  "guindy_schedule_note": "Mon-Sat (MS) uses explicit station arrival times; Sunday (SU) uses headway-based frequencies.txt (exact_times=0, not exact train departures). No live CMRL train positions exist.",
+  "guindy_trip_counts_by_service_dir": {
+    "MS": {
+      "0": 199,
+      "1": 203
+    },
+    "SU": {
+      "0": 2,
+      "1": 2
+    }
+  },
+  "guindy_first_arrival_gtfs": "04:53:56",
+  "guindy_last_arrival_gtfs": "23:51:00",
+  "guindy_departures_by_service_dir": {
+    "MS": {
+      "0": [
+        {
+          "trip_id": "blue-1130801_WD",
+          "arr_s": 17636,
+          "arr_gtfs": "04:53:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130101_WD",
+          "arr_s": 18056,
+          "arr_gtfs": "05:00:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132701_WD",
+          "arr_s": 18476,
+          "arr_gtfs": "05:07:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132202_WD",
+          "arr_s": 18896,
+          "arr_gtfs": "05:14:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132002_WD",
+          "arr_s": 19316,
+          "arr_gtfs": "05:21:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131002_WD",
+          "arr_s": 19736,
+          "arr_gtfs": "05:28:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130202_WD",
+          "arr_s": 20156,
+          "arr_gtfs": "05:35:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132402_WD",
+          "arr_s": 20576,
+          "arr_gtfs": "05:42:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131402_WD",
+          "arr_s": 20996,
+          "arr_gtfs": "05:49:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131202_WD",
+          "arr_s": 21416,
+          "arr_gtfs": "05:56:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132102_WD",
+          "arr_s": 21836,
+          "arr_gtfs": "06:03:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132303_WD",
+          "arr_s": 22256,
+          "arr_gtfs": "06:10:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131903_WD",
+          "arr_s": 22676,
+          "arr_gtfs": "06:17:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131303_WD",
+          "arr_s": 23096,
+          "arr_gtfs": "06:24:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130903_WD",
+          "arr_s": 23516,
+          "arr_gtfs": "06:31:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131503_WD",
+          "arr_s": 23936,
+          "arr_gtfs": "06:38:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130703_WD",
+          "arr_s": 24356,
+          "arr_gtfs": "06:45:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130803_WD",
+          "arr_s": 24776,
+          "arr_gtfs": "06:52:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130103_WD",
+          "arr_s": 25196,
+          "arr_gtfs": "06:59:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132703_WD",
+          "arr_s": 25616,
+          "arr_gtfs": "07:06:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132204_WD",
+          "arr_s": 26036,
+          "arr_gtfs": "07:13:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132004_WD",
+          "arr_s": 26456,
+          "arr_gtfs": "07:20:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131004_WD",
+          "arr_s": 26876,
+          "arr_gtfs": "07:27:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130204_WD",
+          "arr_s": 27296,
+          "arr_gtfs": "07:34:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132404_WD",
+          "arr_s": 27716,
+          "arr_gtfs": "07:41:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131404_WD",
+          "arr_s": 28136,
+          "arr_gtfs": "07:48:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131204_WD",
+          "arr_s": 28496,
+          "arr_gtfs": "07:54:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132104_WD",
+          "arr_s": 28856,
+          "arr_gtfs": "08:00:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133301_WD",
+          "arr_s": 29216,
+          "arr_gtfs": "08:06:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132305_WD",
+          "arr_s": 29576,
+          "arr_gtfs": "08:12:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131905_WD",
+          "arr_s": 29936,
+          "arr_gtfs": "08:18:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131305_WD",
+          "arr_s": 30296,
+          "arr_gtfs": "08:24:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130905_WD",
+          "arr_s": 30656,
+          "arr_gtfs": "08:30:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131505_WD",
+          "arr_s": 31016,
+          "arr_gtfs": "08:36:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853502_WD",
+          "arr_s": 31196,
+          "arr_gtfs": "08:39:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130705_WD",
+          "arr_s": 31376,
+          "arr_gtfs": "08:42:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853602_WD",
+          "arr_s": 31556,
+          "arr_gtfs": "08:45:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130805_WD",
+          "arr_s": 31736,
+          "arr_gtfs": "08:48:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853702_WD",
+          "arr_s": 31916,
+          "arr_gtfs": "08:51:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130105_WD",
+          "arr_s": 32096,
+          "arr_gtfs": "08:54:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853802_WD",
+          "arr_s": 32276,
+          "arr_gtfs": "08:57:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132705_WD",
+          "arr_s": 32456,
+          "arr_gtfs": "09:00:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133402_WD",
+          "arr_s": 32816,
+          "arr_gtfs": "09:06:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853902_WD",
+          "arr_s": 32996,
+          "arr_gtfs": "09:09:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132206_WD",
+          "arr_s": 33176,
+          "arr_gtfs": "09:12:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854002_WD",
+          "arr_s": 33356,
+          "arr_gtfs": "09:15:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132006_WD",
+          "arr_s": 33536,
+          "arr_gtfs": "09:18:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854102_WD",
+          "arr_s": 33716,
+          "arr_gtfs": "09:21:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131006_WD",
+          "arr_s": 33896,
+          "arr_gtfs": "09:24:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854202_WD",
+          "arr_s": 34076,
+          "arr_gtfs": "09:27:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130206_WD",
+          "arr_s": 34256,
+          "arr_gtfs": "09:30:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132406_WD",
+          "arr_s": 34616,
+          "arr_gtfs": "09:36:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854302_WD",
+          "arr_s": 34796,
+          "arr_gtfs": "09:39:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131406_WD",
+          "arr_s": 34976,
+          "arr_gtfs": "09:42:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853504_WD",
+          "arr_s": 35156,
+          "arr_gtfs": "09:45:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131206_WD",
+          "arr_s": 35336,
+          "arr_gtfs": "09:48:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853604_WD",
+          "arr_s": 35516,
+          "arr_gtfs": "09:51:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132106_WD",
+          "arr_s": 35696,
+          "arr_gtfs": "09:54:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853704_WD",
+          "arr_s": 35876,
+          "arr_gtfs": "09:57:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1133303_WD",
+          "arr_s": 36056,
+          "arr_gtfs": "10:00:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853804_WD",
+          "arr_s": 36236,
+          "arr_gtfs": "10:03:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132307_WD",
+          "arr_s": 36416,
+          "arr_gtfs": "10:06:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131907_WD",
+          "arr_s": 36776,
+          "arr_gtfs": "10:12:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853904_WD",
+          "arr_s": 36956,
+          "arr_gtfs": "10:15:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131307_WD",
+          "arr_s": 37136,
+          "arr_gtfs": "10:18:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854004_WD",
+          "arr_s": 37316,
+          "arr_gtfs": "10:21:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130907_WD",
+          "arr_s": 37496,
+          "arr_gtfs": "10:24:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854104_WD",
+          "arr_s": 37676,
+          "arr_gtfs": "10:27:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131507_WD",
+          "arr_s": 37856,
+          "arr_gtfs": "10:30:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854204_WD",
+          "arr_s": 38036,
+          "arr_gtfs": "10:33:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130707_WD",
+          "arr_s": 38216,
+          "arr_gtfs": "10:36:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130807_WD",
+          "arr_s": 38576,
+          "arr_gtfs": "10:42:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854304_WD",
+          "arr_s": 38756,
+          "arr_gtfs": "10:45:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130107_WD",
+          "arr_s": 38936,
+          "arr_gtfs": "10:48:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853506_WD",
+          "arr_s": 39116,
+          "arr_gtfs": "10:51:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132707_WD",
+          "arr_s": 39296,
+          "arr_gtfs": "10:54:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853606_WD",
+          "arr_s": 39476,
+          "arr_gtfs": "10:57:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1133404_WD",
+          "arr_s": 39656,
+          "arr_gtfs": "11:00:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853706_WD",
+          "arr_s": 39836,
+          "arr_gtfs": "11:03:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132208_WD",
+          "arr_s": 40016,
+          "arr_gtfs": "11:06:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0853806_WD",
+          "arr_s": 40196,
+          "arr_gtfs": "11:09:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132008_WD",
+          "arr_s": 40376,
+          "arr_gtfs": "11:12:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131008_WD",
+          "arr_s": 40796,
+          "arr_gtfs": "11:19:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130208_WD",
+          "arr_s": 41216,
+          "arr_gtfs": "11:26:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132408_WD",
+          "arr_s": 41636,
+          "arr_gtfs": "11:33:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131408_WD",
+          "arr_s": 42056,
+          "arr_gtfs": "11:40:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131208_WD",
+          "arr_s": 42476,
+          "arr_gtfs": "11:47:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133305_WD",
+          "arr_s": 42896,
+          "arr_gtfs": "11:54:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132309_WD",
+          "arr_s": 43316,
+          "arr_gtfs": "12:01:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131909_WD",
+          "arr_s": 43736,
+          "arr_gtfs": "12:08:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131309_WD",
+          "arr_s": 44156,
+          "arr_gtfs": "12:15:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130909_WD",
+          "arr_s": 44576,
+          "arr_gtfs": "12:22:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131509_WD",
+          "arr_s": 44996,
+          "arr_gtfs": "12:29:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130709_WD",
+          "arr_s": 45416,
+          "arr_gtfs": "12:36:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130809_WD",
+          "arr_s": 45836,
+          "arr_gtfs": "12:43:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132709_WD",
+          "arr_s": 46273,
+          "arr_gtfs": "12:51:13",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133406_WD",
+          "arr_s": 46676,
+          "arr_gtfs": "12:57:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132210_WD",
+          "arr_s": 47096,
+          "arr_gtfs": "13:04:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132010_WD",
+          "arr_s": 47516,
+          "arr_gtfs": "13:11:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131010_WD",
+          "arr_s": 47936,
+          "arr_gtfs": "13:18:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130210_WD",
+          "arr_s": 48356,
+          "arr_gtfs": "13:25:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132410_WD",
+          "arr_s": 48776,
+          "arr_gtfs": "13:32:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131410_WD",
+          "arr_s": 49196,
+          "arr_gtfs": "13:39:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131210_WD",
+          "arr_s": 49616,
+          "arr_gtfs": "13:46:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133307_WD",
+          "arr_s": 50036,
+          "arr_gtfs": "13:53:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132311_WD",
+          "arr_s": 50456,
+          "arr_gtfs": "14:00:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131911_WD",
+          "arr_s": 50876,
+          "arr_gtfs": "14:07:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131311_WD",
+          "arr_s": 51296,
+          "arr_gtfs": "14:14:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130911_WD",
+          "arr_s": 51716,
+          "arr_gtfs": "14:21:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131511_WD",
+          "arr_s": 52136,
+          "arr_gtfs": "14:28:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130711_WD",
+          "arr_s": 52556,
+          "arr_gtfs": "14:35:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130811_WD",
+          "arr_s": 52976,
+          "arr_gtfs": "14:42:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132711_WD",
+          "arr_s": 53396,
+          "arr_gtfs": "14:49:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133408_WD",
+          "arr_s": 53816,
+          "arr_gtfs": "14:56:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132212_WD",
+          "arr_s": 54236,
+          "arr_gtfs": "15:03:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132012_WD",
+          "arr_s": 54656,
+          "arr_gtfs": "15:10:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131012_WD",
+          "arr_s": 55076,
+          "arr_gtfs": "15:17:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130212_WD",
+          "arr_s": 55496,
+          "arr_gtfs": "15:24:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132412_WD",
+          "arr_s": 55916,
+          "arr_gtfs": "15:31:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131412_WD",
+          "arr_s": 56336,
+          "arr_gtfs": "15:38:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131212_WD",
+          "arr_s": 56756,
+          "arr_gtfs": "15:45:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133309_WD",
+          "arr_s": 57176,
+          "arr_gtfs": "15:52:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132313_WD",
+          "arr_s": 57596,
+          "arr_gtfs": "15:59:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131913_WD",
+          "arr_s": 58016,
+          "arr_gtfs": "16:06:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131313_WD",
+          "arr_s": 58436,
+          "arr_gtfs": "16:13:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130913_WD",
+          "arr_s": 58856,
+          "arr_gtfs": "16:20:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131513_WD",
+          "arr_s": 59276,
+          "arr_gtfs": "16:27:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130713_WD",
+          "arr_s": 59696,
+          "arr_gtfs": "16:34:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130813_WD",
+          "arr_s": 60116,
+          "arr_gtfs": "16:41:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132713_WD",
+          "arr_s": 60536,
+          "arr_gtfs": "16:48:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133410_WD",
+          "arr_s": 60956,
+          "arr_gtfs": "16:55:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132214_WD",
+          "arr_s": 61376,
+          "arr_gtfs": "17:02:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132014_WD",
+          "arr_s": 61736,
+          "arr_gtfs": "17:08:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131014_WD",
+          "arr_s": 62096,
+          "arr_gtfs": "17:14:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1134601_WD",
+          "arr_s": 62456,
+          "arr_gtfs": "17:20:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130214_WD",
+          "arr_s": 62816,
+          "arr_gtfs": "17:26:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132414_WD",
+          "arr_s": 63176,
+          "arr_gtfs": "17:32:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131414_WD",
+          "arr_s": 63536,
+          "arr_gtfs": "17:38:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131214_WD",
+          "arr_s": 63896,
+          "arr_gtfs": "17:44:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854702_WD",
+          "arr_s": 64076,
+          "arr_gtfs": "17:47:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1133311_WD",
+          "arr_s": 64256,
+          "arr_gtfs": "17:50:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132315_WD",
+          "arr_s": 64616,
+          "arr_gtfs": "17:56:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854902_WD",
+          "arr_s": 64796,
+          "arr_gtfs": "17:59:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131915_WD",
+          "arr_s": 64976,
+          "arr_gtfs": "18:02:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131315_WD",
+          "arr_s": 65336,
+          "arr_gtfs": "18:08:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855002_WD",
+          "arr_s": 65516,
+          "arr_gtfs": "18:11:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130915_WD",
+          "arr_s": 65696,
+          "arr_gtfs": "18:14:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1134802_WD",
+          "arr_s": 66056,
+          "arr_gtfs": "18:20:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855102_WD",
+          "arr_s": 66236,
+          "arr_gtfs": "18:23:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131515_WD",
+          "arr_s": 66416,
+          "arr_gtfs": "18:26:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130715_WD",
+          "arr_s": 66776,
+          "arr_gtfs": "18:32:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855202_WD",
+          "arr_s": 66956,
+          "arr_gtfs": "18:35:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130815_WD",
+          "arr_s": 67136,
+          "arr_gtfs": "18:38:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132715_WD",
+          "arr_s": 67496,
+          "arr_gtfs": "18:44:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855302_WD",
+          "arr_s": 67676,
+          "arr_gtfs": "18:47:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1133412_WD",
+          "arr_s": 67856,
+          "arr_gtfs": "18:50:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854704_WD",
+          "arr_s": 68036,
+          "arr_gtfs": "18:53:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1132216_WD",
+          "arr_s": 68216,
+          "arr_gtfs": "18:56:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132016_WD",
+          "arr_s": 68576,
+          "arr_gtfs": "19:02:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854904_WD",
+          "arr_s": 68756,
+          "arr_gtfs": "19:05:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131016_WD",
+          "arr_s": 68936,
+          "arr_gtfs": "19:08:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1134603_WD",
+          "arr_s": 69296,
+          "arr_gtfs": "19:14:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855004_WD",
+          "arr_s": 69476,
+          "arr_gtfs": "19:17:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1130216_WD",
+          "arr_s": 69656,
+          "arr_gtfs": "19:20:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132416_WD",
+          "arr_s": 70016,
+          "arr_gtfs": "19:26:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855104_WD",
+          "arr_s": 70196,
+          "arr_gtfs": "19:29:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131416_WD",
+          "arr_s": 70376,
+          "arr_gtfs": "19:32:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131216_WD",
+          "arr_s": 70736,
+          "arr_gtfs": "19:38:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855204_WD",
+          "arr_s": 70916,
+          "arr_gtfs": "19:41:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1133313_WD",
+          "arr_s": 71096,
+          "arr_gtfs": "19:44:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132317_WD",
+          "arr_s": 71456,
+          "arr_gtfs": "19:50:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0855304_WD",
+          "arr_s": 71636,
+          "arr_gtfs": "19:53:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131917_WD",
+          "arr_s": 71816,
+          "arr_gtfs": "19:56:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854706_WD",
+          "arr_s": 71996,
+          "arr_gtfs": "19:59:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1131317_WD",
+          "arr_s": 72176,
+          "arr_gtfs": "20:02:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130917_WD",
+          "arr_s": 72536,
+          "arr_gtfs": "20:08:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-0854906_WD",
+          "arr_s": 72716,
+          "arr_gtfs": "20:11:56",
+          "headsign": "Washermenpet"
+        },
+        {
+          "trip_id": "blue-1134804_WD",
+          "arr_s": 72896,
+          "arr_gtfs": "20:14:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131517_WD",
+          "arr_s": 73316,
+          "arr_gtfs": "20:21:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130717_WD",
+          "arr_s": 73736,
+          "arr_gtfs": "20:28:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130817_WD",
+          "arr_s": 74156,
+          "arr_gtfs": "20:35:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132717_WD",
+          "arr_s": 74576,
+          "arr_gtfs": "20:42:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133414_WD",
+          "arr_s": 74996,
+          "arr_gtfs": "20:49:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132018_WD",
+          "arr_s": 75416,
+          "arr_gtfs": "20:56:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131018_WD",
+          "arr_s": 75836,
+          "arr_gtfs": "21:03:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1134605_WD",
+          "arr_s": 76256,
+          "arr_gtfs": "21:10:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130218_WD",
+          "arr_s": 76676,
+          "arr_gtfs": "21:17:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132418_WD",
+          "arr_s": 77096,
+          "arr_gtfs": "21:24:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131418_WD",
+          "arr_s": 77516,
+          "arr_gtfs": "21:31:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131218_WD",
+          "arr_s": 77936,
+          "arr_gtfs": "21:38:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1133315_WD",
+          "arr_s": 78356,
+          "arr_gtfs": "21:45:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131919_WD",
+          "arr_s": 78793,
+          "arr_gtfs": "21:53:13",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1131319_WD",
+          "arr_s": 79196,
+          "arr_gtfs": "21:59:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130919_WD",
+          "arr_s": 79616,
+          "arr_gtfs": "22:06:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1134806_WD",
+          "arr_s": 80036,
+          "arr_gtfs": "22:13:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1130719_WD",
+          "arr_s": 80876,
+          "arr_gtfs": "22:27:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132719_WD",
+          "arr_s": 81716,
+          "arr_gtfs": "22:41:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1132020_WD",
+          "arr_s": 82556,
+          "arr_gtfs": "22:55:56",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-1134607_WD",
+          "arr_s": 83396,
+          "arr_gtfs": "23:09:56",
+          "headsign": "Wimco Nagar Depot"
+        }
+      ],
+      "1": [
+        {
+          "trip_id": "blue-0012001_WD",
+          "arr_s": 17865,
+          "arr_gtfs": "04:57:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011001_WD",
+          "arr_s": 18285,
+          "arr_gtfs": "05:04:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010201_WD",
+          "arr_s": 18705,
+          "arr_gtfs": "05:11:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012401_WD",
+          "arr_s": 19125,
+          "arr_gtfs": "05:18:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011401_WD",
+          "arr_s": 19545,
+          "arr_gtfs": "05:25:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011201_WD",
+          "arr_s": 19965,
+          "arr_gtfs": "05:32:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012101_WD",
+          "arr_s": 20385,
+          "arr_gtfs": "05:39:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012302_WD",
+          "arr_s": 20805,
+          "arr_gtfs": "05:46:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011902_WD",
+          "arr_s": 21225,
+          "arr_gtfs": "05:53:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011302_WD",
+          "arr_s": 21645,
+          "arr_gtfs": "06:00:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010902_WD",
+          "arr_s": 22065,
+          "arr_gtfs": "06:07:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011502_WD",
+          "arr_s": 22485,
+          "arr_gtfs": "06:14:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010702_WD",
+          "arr_s": 22905,
+          "arr_gtfs": "06:21:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010802_WD",
+          "arr_s": 23325,
+          "arr_gtfs": "06:28:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010102_WD",
+          "arr_s": 23745,
+          "arr_gtfs": "06:35:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012702_WD",
+          "arr_s": 24165,
+          "arr_gtfs": "06:42:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012203_WD",
+          "arr_s": 24585,
+          "arr_gtfs": "06:49:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012003_WD",
+          "arr_s": 25005,
+          "arr_gtfs": "06:56:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011003_WD",
+          "arr_s": 25425,
+          "arr_gtfs": "07:03:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010203_WD",
+          "arr_s": 25845,
+          "arr_gtfs": "07:10:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012403_WD",
+          "arr_s": 26265,
+          "arr_gtfs": "07:17:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011403_WD",
+          "arr_s": 26685,
+          "arr_gtfs": "07:24:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011203_WD",
+          "arr_s": 27105,
+          "arr_gtfs": "07:31:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012103_WD",
+          "arr_s": 27525,
+          "arr_gtfs": "07:38:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012304_WD",
+          "arr_s": 27945,
+          "arr_gtfs": "07:45:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011904_WD",
+          "arr_s": 28365,
+          "arr_gtfs": "07:52:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011304_WD",
+          "arr_s": 28785,
+          "arr_gtfs": "07:59:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010904_WD",
+          "arr_s": 29205,
+          "arr_gtfs": "08:06:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011504_WD",
+          "arr_s": 29625,
+          "arr_gtfs": "08:13:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010704_WD",
+          "arr_s": 30045,
+          "arr_gtfs": "08:20:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010804_WD",
+          "arr_s": 30425,
+          "arr_gtfs": "08:27:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053501_WD",
+          "arr_s": 30624,
+          "arr_gtfs": "08:30:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010104_WD",
+          "arr_s": 30785,
+          "arr_gtfs": "08:33:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053601_WD",
+          "arr_s": 30984,
+          "arr_gtfs": "08:36:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012704_WD",
+          "arr_s": 31145,
+          "arr_gtfs": "08:39:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053701_WD",
+          "arr_s": 31344,
+          "arr_gtfs": "08:42:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0013401_WD",
+          "arr_s": 31505,
+          "arr_gtfs": "08:45:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053801_WD",
+          "arr_s": 31704,
+          "arr_gtfs": "08:48:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012205_WD",
+          "arr_s": 31865,
+          "arr_gtfs": "08:51:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012005_WD",
+          "arr_s": 32225,
+          "arr_gtfs": "08:57:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053901_WD",
+          "arr_s": 32424,
+          "arr_gtfs": "09:00:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011005_WD",
+          "arr_s": 32585,
+          "arr_gtfs": "09:03:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054001_WD",
+          "arr_s": 32784,
+          "arr_gtfs": "09:06:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010205_WD",
+          "arr_s": 32945,
+          "arr_gtfs": "09:09:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054101_WD",
+          "arr_s": 33144,
+          "arr_gtfs": "09:12:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012405_WD",
+          "arr_s": 33305,
+          "arr_gtfs": "09:15:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054201_WD",
+          "arr_s": 33504,
+          "arr_gtfs": "09:18:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011405_WD",
+          "arr_s": 33665,
+          "arr_gtfs": "09:21:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011205_WD",
+          "arr_s": 34025,
+          "arr_gtfs": "09:27:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054301_WD",
+          "arr_s": 34224,
+          "arr_gtfs": "09:30:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012105_WD",
+          "arr_s": 34385,
+          "arr_gtfs": "09:33:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053503_WD",
+          "arr_s": 34584,
+          "arr_gtfs": "09:36:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0013302_WD",
+          "arr_s": 34745,
+          "arr_gtfs": "09:39:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053603_WD",
+          "arr_s": 34944,
+          "arr_gtfs": "09:42:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012306_WD",
+          "arr_s": 35105,
+          "arr_gtfs": "09:45:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053703_WD",
+          "arr_s": 35304,
+          "arr_gtfs": "09:48:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011906_WD",
+          "arr_s": 35465,
+          "arr_gtfs": "09:51:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053803_WD",
+          "arr_s": 35664,
+          "arr_gtfs": "09:54:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011306_WD",
+          "arr_s": 35825,
+          "arr_gtfs": "09:57:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010906_WD",
+          "arr_s": 36185,
+          "arr_gtfs": "10:03:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053903_WD",
+          "arr_s": 36384,
+          "arr_gtfs": "10:06:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011506_WD",
+          "arr_s": 36545,
+          "arr_gtfs": "10:09:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054003_WD",
+          "arr_s": 36744,
+          "arr_gtfs": "10:12:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010706_WD",
+          "arr_s": 36905,
+          "arr_gtfs": "10:15:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054103_WD",
+          "arr_s": 37104,
+          "arr_gtfs": "10:18:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010806_WD",
+          "arr_s": 37265,
+          "arr_gtfs": "10:21:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054203_WD",
+          "arr_s": 37464,
+          "arr_gtfs": "10:24:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010106_WD",
+          "arr_s": 37625,
+          "arr_gtfs": "10:27:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012706_WD",
+          "arr_s": 37985,
+          "arr_gtfs": "10:33:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054303_WD",
+          "arr_s": 38184,
+          "arr_gtfs": "10:36:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0013403_WD",
+          "arr_s": 38345,
+          "arr_gtfs": "10:39:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053505_WD",
+          "arr_s": 38544,
+          "arr_gtfs": "10:42:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012207_WD",
+          "arr_s": 38705,
+          "arr_gtfs": "10:45:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053605_WD",
+          "arr_s": 38904,
+          "arr_gtfs": "10:48:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012007_WD",
+          "arr_s": 39065,
+          "arr_gtfs": "10:51:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053705_WD",
+          "arr_s": 39264,
+          "arr_gtfs": "10:54:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011007_WD",
+          "arr_s": 39425,
+          "arr_gtfs": "10:57:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0053805_WD",
+          "arr_s": 39624,
+          "arr_gtfs": "11:00:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010207_WD",
+          "arr_s": 39785,
+          "arr_gtfs": "11:03:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012407_WD",
+          "arr_s": 40145,
+          "arr_gtfs": "11:09:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011407_WD",
+          "arr_s": 40505,
+          "arr_gtfs": "11:15:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011207_WD",
+          "arr_s": 40865,
+          "arr_gtfs": "11:21:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0022107_WD",
+          "arr_s": 41225,
+          "arr_gtfs": "11:27:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013304_WD",
+          "arr_s": 41585,
+          "arr_gtfs": "11:33:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012308_WD",
+          "arr_s": 41945,
+          "arr_gtfs": "11:39:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011908_WD",
+          "arr_s": 42305,
+          "arr_gtfs": "11:45:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011308_WD",
+          "arr_s": 42705,
+          "arr_gtfs": "11:51:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010908_WD",
+          "arr_s": 43125,
+          "arr_gtfs": "11:58:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011508_WD",
+          "arr_s": 43545,
+          "arr_gtfs": "12:05:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010708_WD",
+          "arr_s": 43965,
+          "arr_gtfs": "12:12:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010808_WD",
+          "arr_s": 44385,
+          "arr_gtfs": "12:19:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012708_WD",
+          "arr_s": 44962,
+          "arr_gtfs": "12:29:22",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013405_WD",
+          "arr_s": 45225,
+          "arr_gtfs": "12:33:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012209_WD",
+          "arr_s": 45645,
+          "arr_gtfs": "12:40:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012009_WD",
+          "arr_s": 46065,
+          "arr_gtfs": "12:47:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011009_WD",
+          "arr_s": 46485,
+          "arr_gtfs": "12:54:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010209_WD",
+          "arr_s": 46905,
+          "arr_gtfs": "13:01:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012409_WD",
+          "arr_s": 47325,
+          "arr_gtfs": "13:08:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011409_WD",
+          "arr_s": 47745,
+          "arr_gtfs": "13:15:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011209_WD",
+          "arr_s": 48165,
+          "arr_gtfs": "13:22:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013306_WD",
+          "arr_s": 48585,
+          "arr_gtfs": "13:29:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012310_WD",
+          "arr_s": 49005,
+          "arr_gtfs": "13:36:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011910_WD",
+          "arr_s": 49425,
+          "arr_gtfs": "13:43:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011310_WD",
+          "arr_s": 49845,
+          "arr_gtfs": "13:50:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010910_WD",
+          "arr_s": 50265,
+          "arr_gtfs": "13:57:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011510_WD",
+          "arr_s": 50685,
+          "arr_gtfs": "14:04:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010710_WD",
+          "arr_s": 51105,
+          "arr_gtfs": "14:11:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010810_WD",
+          "arr_s": 51525,
+          "arr_gtfs": "14:18:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012710_WD",
+          "arr_s": 51945,
+          "arr_gtfs": "14:25:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013407_WD",
+          "arr_s": 52365,
+          "arr_gtfs": "14:32:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012211_WD",
+          "arr_s": 52785,
+          "arr_gtfs": "14:39:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012011_WD",
+          "arr_s": 53205,
+          "arr_gtfs": "14:46:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011011_WD",
+          "arr_s": 53625,
+          "arr_gtfs": "14:53:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010211_WD",
+          "arr_s": 54045,
+          "arr_gtfs": "15:00:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012411_WD",
+          "arr_s": 54465,
+          "arr_gtfs": "15:07:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011411_WD",
+          "arr_s": 54885,
+          "arr_gtfs": "15:14:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011211_WD",
+          "arr_s": 55305,
+          "arr_gtfs": "15:21:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013308_WD",
+          "arr_s": 55725,
+          "arr_gtfs": "15:28:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012312_WD",
+          "arr_s": 56145,
+          "arr_gtfs": "15:35:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011912_WD",
+          "arr_s": 56565,
+          "arr_gtfs": "15:42:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011312_WD",
+          "arr_s": 56985,
+          "arr_gtfs": "15:49:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010912_WD",
+          "arr_s": 57405,
+          "arr_gtfs": "15:56:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011512_WD",
+          "arr_s": 57825,
+          "arr_gtfs": "16:03:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010712_WD",
+          "arr_s": 58245,
+          "arr_gtfs": "16:10:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010812_WD",
+          "arr_s": 58665,
+          "arr_gtfs": "16:17:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012712_WD",
+          "arr_s": 59085,
+          "arr_gtfs": "16:24:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013409_WD",
+          "arr_s": 59505,
+          "arr_gtfs": "16:31:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012213_WD",
+          "arr_s": 59925,
+          "arr_gtfs": "16:38:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012013_WD",
+          "arr_s": 60345,
+          "arr_gtfs": "16:45:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011013_WD",
+          "arr_s": 60765,
+          "arr_gtfs": "16:52:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010213_WD",
+          "arr_s": 61185,
+          "arr_gtfs": "16:59:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012413_WD",
+          "arr_s": 61605,
+          "arr_gtfs": "17:06:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011413_WD",
+          "arr_s": 62025,
+          "arr_gtfs": "17:13:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011213_WD",
+          "arr_s": 62445,
+          "arr_gtfs": "17:20:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013310_WD",
+          "arr_s": 62865,
+          "arr_gtfs": "17:27:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012314_WD",
+          "arr_s": 63285,
+          "arr_gtfs": "17:34:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054701_WD",
+          "arr_s": 63504,
+          "arr_gtfs": "17:38:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011914_WD",
+          "arr_s": 63665,
+          "arr_gtfs": "17:41:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011314_WD",
+          "arr_s": 64025,
+          "arr_gtfs": "17:47:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054901_WD",
+          "arr_s": 64224,
+          "arr_gtfs": "17:50:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010914_WD",
+          "arr_s": 64385,
+          "arr_gtfs": "17:53:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0014801_WD",
+          "arr_s": 64745,
+          "arr_gtfs": "17:59:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055001_WD",
+          "arr_s": 64944,
+          "arr_gtfs": "18:02:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011514_WD",
+          "arr_s": 65105,
+          "arr_gtfs": "18:05:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010714_WD",
+          "arr_s": 65465,
+          "arr_gtfs": "18:11:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055101_WD",
+          "arr_s": 65664,
+          "arr_gtfs": "18:14:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010814_WD",
+          "arr_s": 65825,
+          "arr_gtfs": "18:17:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012714_WD",
+          "arr_s": 66185,
+          "arr_gtfs": "18:23:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055201_WD",
+          "arr_s": 66384,
+          "arr_gtfs": "18:26:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0013411_WD",
+          "arr_s": 66545,
+          "arr_gtfs": "18:29:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012215_WD",
+          "arr_s": 66905,
+          "arr_gtfs": "18:35:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055301_WD",
+          "arr_s": 67104,
+          "arr_gtfs": "18:38:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0012015_WD",
+          "arr_s": 67265,
+          "arr_gtfs": "18:41:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054703_WD",
+          "arr_s": 67464,
+          "arr_gtfs": "18:44:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011015_WD",
+          "arr_s": 67625,
+          "arr_gtfs": "18:47:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0014602_WD",
+          "arr_s": 67985,
+          "arr_gtfs": "18:53:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054903_WD",
+          "arr_s": 68184,
+          "arr_gtfs": "18:56:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010215_WD",
+          "arr_s": 68345,
+          "arr_gtfs": "18:59:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012415_WD",
+          "arr_s": 68705,
+          "arr_gtfs": "19:05:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055003_WD",
+          "arr_s": 68904,
+          "arr_gtfs": "19:08:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011415_WD",
+          "arr_s": 69065,
+          "arr_gtfs": "19:11:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011215_WD",
+          "arr_s": 69425,
+          "arr_gtfs": "19:17:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055103_WD",
+          "arr_s": 69624,
+          "arr_gtfs": "19:20:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0013312_WD",
+          "arr_s": 69785,
+          "arr_gtfs": "19:23:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012316_WD",
+          "arr_s": 70145,
+          "arr_gtfs": "19:29:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055203_WD",
+          "arr_s": 70344,
+          "arr_gtfs": "19:32:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0011916_WD",
+          "arr_s": 70505,
+          "arr_gtfs": "19:35:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011316_WD",
+          "arr_s": 70865,
+          "arr_gtfs": "19:41:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0055303_WD",
+          "arr_s": 71064,
+          "arr_gtfs": "19:44:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010916_WD",
+          "arr_s": 71225,
+          "arr_gtfs": "19:47:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054705_WD",
+          "arr_s": 71424,
+          "arr_gtfs": "19:50:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0014803_WD",
+          "arr_s": 71585,
+          "arr_gtfs": "19:53:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011516_WD",
+          "arr_s": 71945,
+          "arr_gtfs": "19:59:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0054905_WD",
+          "arr_s": 72144,
+          "arr_gtfs": "20:02:24",
+          "headsign": "Alandur"
+        },
+        {
+          "trip_id": "blue-0010716_WD",
+          "arr_s": 72305,
+          "arr_gtfs": "20:05:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010816_WD",
+          "arr_s": 72665,
+          "arr_gtfs": "20:11:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012716_WD",
+          "arr_s": 73025,
+          "arr_gtfs": "20:17:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013413_WD",
+          "arr_s": 73385,
+          "arr_gtfs": "20:23:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0022217_WD",
+          "arr_s": 73745,
+          "arr_gtfs": "20:29:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012017_WD",
+          "arr_s": 74105,
+          "arr_gtfs": "20:35:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011017_WD",
+          "arr_s": 74465,
+          "arr_gtfs": "20:41:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0014604_WD",
+          "arr_s": 74825,
+          "arr_gtfs": "20:47:05",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010217_WD",
+          "arr_s": 75225,
+          "arr_gtfs": "20:53:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012417_WD",
+          "arr_s": 75645,
+          "arr_gtfs": "21:00:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011417_WD",
+          "arr_s": 76065,
+          "arr_gtfs": "21:07:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011217_WD",
+          "arr_s": 76485,
+          "arr_gtfs": "21:14:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013314_WD",
+          "arr_s": 76905,
+          "arr_gtfs": "21:21:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011918_WD",
+          "arr_s": 77482,
+          "arr_gtfs": "21:31:22",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011318_WD",
+          "arr_s": 77745,
+          "arr_gtfs": "21:35:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010918_WD",
+          "arr_s": 78165,
+          "arr_gtfs": "21:42:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0014805_WD",
+          "arr_s": 78585,
+          "arr_gtfs": "21:49:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011518_WD",
+          "arr_s": 79005,
+          "arr_gtfs": "21:56:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010718_WD",
+          "arr_s": 79425,
+          "arr_gtfs": "22:03:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010818_WD",
+          "arr_s": 79845,
+          "arr_gtfs": "22:10:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012718_WD",
+          "arr_s": 80265,
+          "arr_gtfs": "22:17:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0013415_WD",
+          "arr_s": 80685,
+          "arr_gtfs": "22:24:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012019_WD",
+          "arr_s": 81105,
+          "arr_gtfs": "22:31:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011019_WD",
+          "arr_s": 81525,
+          "arr_gtfs": "22:38:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0014606_WD",
+          "arr_s": 81945,
+          "arr_gtfs": "22:45:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0012419_WD",
+          "arr_s": 82845,
+          "arr_gtfs": "23:00:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011219_WD",
+          "arr_s": 83745,
+          "arr_gtfs": "23:15:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0011920_WD",
+          "arr_s": 84525,
+          "arr_gtfs": "23:28:45",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-0010920_WD",
+          "arr_s": 85425,
+          "arr_gtfs": "23:43:45",
+          "headsign": "Airport"
+        }
+      ]
+    },
+    "SU": {
+      "0": [
+        {
+          "trip_id": "blue-up-0-SU-f1",
+          "arr_s": 18240,
+          "arr_gtfs": "05:04:00",
+          "headsign": "Wimco Nagar Depot"
+        },
+        {
+          "trip_id": "blue-up-0-SU-f2",
+          "arr_s": 83580,
+          "arr_gtfs": "23:13:00",
+          "headsign": "Wimco Nagar Depot"
+        }
+      ],
+      "1": [
+        {
+          "trip_id": "blue-down-0-SU-f1",
+          "arr_s": 20520,
+          "arr_gtfs": "05:42:00",
+          "headsign": "Airport"
+        },
+        {
+          "trip_id": "blue-down-0-SU-f2",
+          "arr_s": 85860,
+          "arr_gtfs": "23:51:00",
+          "headsign": "Airport"
+        }
+      ]
+    }
+  },
+  "sunday_headway_frequencies_blue": [
+    {
+      "trip_id": "blue-up-0-SU-f1",
+      "service_id": "SU",
+      "direction_id": "0",
+      "headsign": "Wimco Nagar Depot",
+      "start_time": "04:51:00",
+      "end_time": "23:00:00",
+      "headway_secs": 480,
+      "exact_times": 0,
+      "is_headway_estimate": true
+    },
+    {
+      "trip_id": "blue-down-0-SU-f1",
+      "service_id": "SU",
+      "direction_id": "1",
+      "headsign": "Airport",
+      "start_time": "04:51:00",
+      "end_time": "23:00:00",
+      "headway_secs": 480,
+      "exact_times": 0,
+      "is_headway_estimate": true
+    }
+  ],
+  "cmrl_cross_check": {
+    "file": "metro-cmrl.zip",
+    "feed_info": {
+      "feed_publisher_name": "Reclaim Chennai",
+      "feed_publisher_url": "https://maps.reclaimchennai.city",
+      "feed_lang": "en",
+      "feed_start_date": "20260101",
+      "feed_end_date": "20271231",
+      "feed_version": "chennai-one-2026-10-17+cumta"
+    },
+    "station_stop_id": "STN_SGU",
+    "station_coords": [
+      13.009166,
+      80.21303
+    ],
+    "coord_delta_vs_primary_m": 12.8,
+    "trip_counts_by_route_service_dir": {
+      "Blue|Regular|0": 169,
+      "Blue|Regular|1": 233
+    },
+    "first_arrival_gtfs": "04:53:56",
+    "last_arrival_gtfs": "23:43:45",
+    "notes": "Both feeds share identical entrance IDs (ENT_113_1, ENT_113_2) and first arrival (04:53:56). metro-india-metro.zip adds Tamil (ta) translations, Yellow Line, MRTS, and transfers.txt; metro-cmrl.zip has explicit Regular service departures without frequencies.txt."
+  },
+  "routes": [
+    {
+      "route_id": "blue",
+      "agency_id": "cmrl",
+      "route_short_name": "1",
+      "route_long_name": "Blue Line",
+      "route_type": "1"
+    },
+    {
+      "route_id": "green",
+      "agency_id": "cmrl",
+      "route_short_name": "2",
+      "route_long_name": "Green Line",
+      "route_type": "1"
+    },
+    {
+      "route_id": "yellow",
+      "agency_id": "cmrl",
+      "route_short_name": "4",
+      "route_long_name": "Yellow Line",
+      "route_type": "1"
+    },
+    {
+      "route_id": "mrts",
+      "agency_id": "sr",
+      "route_short_name": "M",
+      "route_long_name": "MRTS (Beach–St. Thomas Mount)",
+      "route_type": "2"
+    }
+  ],
+  "fare_attributes": [
+    {
+      "fare_id": "cmrl_INR10",
+      "price": "10.00",
+      "currency_type": "INR",
+      "payment_method": "1",
+      "transfers": "",
+      "agency_id": "cmrl"
+    },
+    {
+      "fare_id": "cmrl_INR20",
+      "price": "20.00",
+      "currency_type": "INR",
+      "payment_method": "1",
+      "transfers": "",
+      "agency_id": "cmrl"
+    },
+    {
+      "fare_id": "cmrl_INR30",
+      "price": "30.00",
+      "currency_type": "INR",
+      "payment_method": "1",
+      "transfers": "",
+      "agency_id": "cmrl"
+    },
+    {
+      "fare_id": "cmrl_INR40",
+      "price": "40.00",
+      "currency_type": "INR",
+      "payment_method": "1",
+      "transfers": "",
+      "agency_id": "cmrl"
+    },
+    {
+      "fare_id": "cmrl_INR50",
+      "price": "50.00",
+      "currency_type": "INR",
+      "payment_method": "1",
+      "transfers": "",
+      "agency_id": "cmrl"
+    },
+    {
+      "fare_id": "sr_INR5",
+      "price": "5.00",
+      "currency_type": "INR",
+      "payment_method": "1",
+      "transfers": "",
+      "agency_id": "sr"
+    },
+    {
+      "fare_id": "sr_INR10",
+      "price": "10.00",
+      "currency_type": "INR",
+      "payment_method": "1",
+      "transfers": "",
+      "agency_id": "sr"
+    }
+  ],
+  "cmrl_stations": [
+    {
+      "stop_id": "ag_dms",
+      "name": "AG–DMS",
+      "name_ta": "ஏஜி-டிஎம்எஸ்",
+      "lat": 13.04589,
+      "lon": 80.24828,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "airport",
+      "name": "Airport",
+      "name_ta": "விமான நிலையம்",
+      "lat": 12.98081,
+      "lon": 80.1642,
+      "lines": [
+        "blue",
+        "green"
+      ]
+    },
+    {
+      "stop_id": "alandur",
+      "name": "Alandur",
+      "name_ta": "ஆலந்தூர்",
+      "lat": 13.00426,
+      "lon": 80.20145,
+      "lines": [
+        "blue",
+        "green"
+      ]
+    },
+    {
+      "stop_id": "anna_nagar_east",
+      "name": "Anna Nagar East",
+      "name_ta": "அண்ணா நகர் கிழக்கு",
+      "lat": 13.08461,
+      "lon": 80.21995,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "anna_nagar_tower",
+      "name": "Anna Nagar Tower",
+      "name_ta": "அண்ணா நகர் கோபுரம்",
+      "lat": 13.08498,
+      "lon": 80.20928,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "arumbakkam",
+      "name": "Arumbakkam",
+      "name_ta": "அரும்பாக்கம்",
+      "lat": 13.06167,
+      "lon": 80.21166,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "ashok_nagar",
+      "name": "Ashok Nagar",
+      "name_ta": "அசோக் நகர்",
+      "lat": 13.03548,
+      "lon": 80.21111,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "cmbt",
+      "name": "CMBT",
+      "name_ta": "சி.எம்.பி.டி",
+      "lat": 13.06852,
+      "lon": 80.20398,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "central",
+      "name": "Chennai Central",
+      "name_ta": "சென்ட்ரல்",
+      "lat": 13.08173,
+      "lon": 80.27392,
+      "lines": [
+        "blue",
+        "green"
+      ]
+    },
+    {
+      "stop_id": "egmore",
+      "name": "Egmore",
+      "name_ta": "எழும்பூர்",
+      "lat": 13.08028,
+      "lon": 80.26305,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "ekkattuthangal",
+      "name": "Ekkattuthangal",
+      "name_ta": "ஈக்காட்டுத்தாங்கல்",
+      "lat": 13.01692,
+      "lon": 80.20542,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "government_estate",
+      "name": "Government Estate",
+      "name_ta": "அரசினர் தோட்டம்",
+      "lat": 13.06963,
+      "lon": 80.27304,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "guindy",
+      "name": "Guindy",
+      "name_ta": "கிண்டி",
+      "lat": 13.00927,
+      "lon": 80.21308,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "high_court",
+      "name": "High Court",
+      "name_ta": "உயர்நீதிமன்றம்",
+      "lat": 13.08727,
+      "lon": 80.28498,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "kaladipet",
+      "name": "Kaladipet",
+      "name_ta": "காலடிபேட்டை",
+      "lat": 13.15067,
+      "lon": 80.29939,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "kilpauk",
+      "name": "Kilpauk",
+      "name_ta": "கீழ்ப்பாக்கம்",
+      "lat": 13.07764,
+      "lon": 80.24262,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "koyambedu",
+      "name": "Koyambedu",
+      "name_ta": "கோயம்பேடு",
+      "lat": 13.07345,
+      "lon": 80.19484,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "lic",
+      "name": "LIC",
+      "name_ta": "எல்.ஐ.சி",
+      "lat": 13.06437,
+      "lon": 80.26585,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "little_mount",
+      "name": "Little Mount",
+      "name_ta": "சின்னமலை",
+      "lat": 13.01466,
+      "lon": 80.22417,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "mannadi",
+      "name": "Mannadi",
+      "name_ta": "மண்ணடி",
+      "lat": 13.09545,
+      "lon": 80.28613,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "meenambakkam",
+      "name": "Meenambakkam",
+      "name_ta": "மீனம்பாக்கம்",
+      "lat": 12.98767,
+      "lon": 80.17648,
+      "lines": [
+        "blue",
+        "green"
+      ]
+    },
+    {
+      "stop_id": "nandanam",
+      "name": "Nandanam",
+      "name_ta": "நந்தனம்",
+      "lat": 13.03171,
+      "lon": 80.2412,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "nehru_park",
+      "name": "Nehru Park",
+      "name_ta": "நேரு பூங்கா",
+      "lat": 13.07878,
+      "lon": 80.25047,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "new_washermenpet",
+      "name": "New Washermenpet",
+      "name_ta": "புது வண்ணாரப்பேட்டை",
+      "lat": 13.13452,
+      "lon": 80.293,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "nanganallur_road",
+      "name": "OTA–Nanganallur Road",
+      "name_ta": "நங்கநல்லூர் சாலை",
+      "lat": 12.99988,
+      "lon": 80.19401,
+      "lines": [
+        "blue",
+        "green"
+      ]
+    },
+    {
+      "stop_id": "pachaiyappas_college",
+      "name": "Pachaiyappa's College",
+      "name_ta": "பச்சையப்பன் கல்லூரி",
+      "lat": 13.07555,
+      "lon": 80.23285,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "saidapet",
+      "name": "Saidapet",
+      "name_ta": "சைதாப்பேட்டை",
+      "lat": 13.024,
+      "lon": 80.22812,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "shenoy_nagar",
+      "name": "Shenoy Nagar",
+      "name_ta": "செனாய் நகர்",
+      "lat": 13.07862,
+      "lon": 80.22549,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "thiyagaraya_college",
+      "name": "Sir Theagaraya College",
+      "name_ta": "தியாகராயா கல்லூரி",
+      "lat": 13.11575,
+      "lon": 80.28474,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "st_thomas_mount",
+      "name": "St. Thomas Mount",
+      "name_ta": "பரங்கிமலை",
+      "lat": 12.99504,
+      "lon": 80.19837,
+      "lines": [
+        "green",
+        "mrts"
+      ]
+    },
+    {
+      "stop_id": "teynampet",
+      "name": "Teynampet",
+      "name_ta": "தேனாம்பேட்டை",
+      "lat": 13.0368,
+      "lon": 80.24642,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "thirumangalam",
+      "name": "Thirumangalam",
+      "name_ta": "திருமங்கலம்",
+      "lat": 13.08526,
+      "lon": 80.20198,
+      "lines": [
+        "green"
+      ]
+    },
+    {
+      "stop_id": "thiruvotriyur",
+      "name": "Thiruvottriyur",
+      "name_ta": "திருவொற்றியூர்",
+      "lat": 13.1718,
+      "lon": 80.30527,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "thiruvottriyur_theradi",
+      "name": "Thiruvottriyur Theradi",
+      "name_ta": "திருவொற்றியூர் தேரடி",
+      "lat": 13.16022,
+      "lon": 80.30245,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "thousand_lights",
+      "name": "Thousand Lights",
+      "name_ta": "ஆயிரம் விளக்கு",
+      "lat": 13.05852,
+      "lon": 80.25878,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "tollgate",
+      "name": "Tollgate",
+      "name_ta": "சுங்கச்சாவடி",
+      "lat": 13.14313,
+      "lon": 80.29633,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "tondiarpet",
+      "name": "Tondiarpet",
+      "name_ta": "தண்டையார்பேட்டை",
+      "lat": 13.12453,
+      "lon": 80.28886,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "vadapalani",
+      "name": "Vadapalani",
+      "name_ta": "வடபழனி",
+      "lat": 13.05094,
+      "lon": 80.21206,
+      "lines": [
+        "green",
+        "yellow"
+      ]
+    },
+    {
+      "stop_id": "washermenpet",
+      "name": "Washermenpet",
+      "name_ta": "வண்ணாரப்பேட்டை",
+      "lat": 13.10785,
+      "lon": 80.28095,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "wimco_nagar",
+      "name": "Wimco Nagar",
+      "name_ta": "விம்கோ நகர்",
+      "lat": 13.17929,
+      "lon": 80.30734,
+      "lines": [
+        "blue"
+      ]
+    },
+    {
+      "stop_id": "wimco_nagar_depot",
+      "name": "Wimco Nagar Depot",
+      "name_ta": "விம்கோ நகர் பணிமனை",
+      "lat": 13.18397,
+      "lon": 80.30899,
+      "lines": [
+        "blue"
+      ]
+    }
+  ]
+}

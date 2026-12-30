@@ -1,0 +1,18 @@
+[project]
+name = "chennai-radar"
+version = "0.1.0"
+description = "Real-time Chennai bus tracking, Metro integration, and journey planner"
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W", "SIM"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
