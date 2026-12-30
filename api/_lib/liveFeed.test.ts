@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterCitySnapshot, parseLiveQuery, type LiveVehicle } from './liveFeed';
+import { filterCitySnapshot, parseLiveQuery, type LiveVehicle } from './liveFeed.js';
 
 describe('/api/live query validation (@BackendSecurity)', () => {
   it('parses valid ?route=, ?bbox=, ?near=, and ?summary=1 queries', () => {

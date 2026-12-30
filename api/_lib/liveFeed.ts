@@ -1,5 +1,21 @@
 import GtfsRealtimeBindings from 'gtfs-realtime-bindings';
 
+/**
+ * Resolve `transit_realtime.FeedMessage` safely across both native Node ESM
+ * (`module.exports` default) and double-wrapped CJS/ESM bundler interop.
+ */
+function getFeedMessageDecoder(): typeof GtfsRealtimeBindings.transit_realtime.FeedMessage {
+  const mod = GtfsRealtimeBindings as unknown as {
+    transit_realtime?: typeof GtfsRealtimeBindings.transit_realtime;
+    default?: { transit_realtime?: typeof GtfsRealtimeBindings.transit_realtime };
+  };
+  const tr = mod?.transit_realtime ?? mod?.default?.transit_realtime;
+  if (!tr?.FeedMessage || typeof tr.FeedMessage.decode !== 'function') {
+    throw new Error('GTFS-RT protobuf decoder unavailable in runtime');
+  }
+  return tr.FeedMessage;
+}
+
 const VEHICLE_POSITIONS_URL = 'https://maps.reclaim.city/mapsv2/rt/vehicle_positions.pb';
 const TRIP_UPDATES_URL = 'https://maps.reclaim.city/mapsv2/rt/trip_updates.pb';
 
@@ -408,7 +424,8 @@ async function fetchCitySnapshot(): Promise<CitySnapshot> {
     throw new Error(`Failed to fetch vehicle_positions.pb: ${reason}`);
   }
 
-  const vpFeed = GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(vpResult.value);
+  const FeedMessage = getFeedMessageDecoder();
+  const vpFeed = FeedMessage.decode(vpResult.value);
   const headerEpoch = toEpochSeconds(vpFeed.header?.timestamp);
 
   const tripUpdatesByKey = new Map<string, NextStopUpdate[]>();
@@ -418,7 +435,7 @@ async function fetchCitySnapshot(): Promise<CitySnapshot> {
 
   if (tuResult.status === 'fulfilled') {
     try {
-      const tuFeed = GtfsRealtimeBindings.transit_realtime.FeedMessage.decode(tuResult.value);
+      const tuFeed = FeedMessage.decode(tuResult.value);
       for (const entity of tuFeed.entity) {
         const tu = entity.tripUpdate;
         if (!tu) continue;
